@@ -14,9 +14,7 @@ public static class ApiEndpoint
             return EnsureTrailingSlash(configuredUri);
 
 #if DEBUG
-        var developmentUrl = DeviceInfo.Platform == DevicePlatform.Android
-            ? "http://10.0.2.2:5000/"
-            : "http://localhost:5000/";
+        var developmentUrl = "http://localhost:5000/";
         return new Uri(developmentUrl);
 #else
         throw new InvalidOperationException(
