@@ -1,36 +1,28 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-               x:Class="MauiApp1.PopUp.View.CompletionPopUp"
-               Color="Transparent"
-               CanBeDismissedByTappingOutsideOfPopup="True">
-    <Border WidthRequest="340" Padding="20" BackgroundColor="{StaticResource Surface}" StrokeThickness="0">
-        <Border.StrokeShape>
-            <RoundRectangle CornerRadius="26" />
-        </Border.StrokeShape>
-        <Border.Shadow>
-            <Shadow Brush="Black" Opacity="0.22" Radius="24" Offset="0,8" />
-        </Border.Shadow>
-        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <Border WidthRequest="42" HeightRequest="42" Padding="0"
-                        BackgroundColor="{StaticResource Peach}" StrokeThickness="0">
-                    <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
-                    <Label Text="!" FontFamily="OpenSansSemibold" FontSize="22" TextColor="{StaticResource Danger}"
-                           HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                    <Label Text="HATCHMATE NOTE" Style="{StaticResource Eyebrow}" FontSize="9" />
-                    <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="19" TextColor="{StaticResource Ink}" />
-                </VerticalStackLayout>
-                <Label Grid.Column="2" Text="✦" FontSize="18" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
-            </Grid>
-            <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{StaticResource Gray200}" />
-            <ScrollView Grid.Row="2" MaximumHeightRequest="130">
-                <Label Text="{Binding Message}" Style="{StaticResource BodyCopy}" FontSize="14" />
-            </ScrollView>
-            <Button Grid.Row="3" Text="Got it" Clicked="OnClickAsync" Style="{StaticResource PrimaryButton}" HeightRequest="48" />
-        </Grid>
+               xmlns:vm="clr-namespace:MauiApp1.PopUp.ViewModels"
+               x:Class="MauiApp1.PopUp.View.CompletionPopUp" x:DataType="vm:Feedback"
+               BackgroundColor="Transparent" Padding="0" Margin="16,16,16,22"
+               HorizontalOptions="Fill" VerticalOptions="End" MaximumWidthRequest="500">
+    <Border StrokeShape="RoundRectangle 26" Padding="22,16,22,22">
+        <ScrollView>
+            <VerticalStackLayout Spacing="16">
+                <BoxView HeightRequest="4" WidthRequest="40" HorizontalOptions="Center"
+                         CornerRadius="2" Color="{StaticResource Outline}" />
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Border StrokeShape="RoundRectangle 24" BackgroundColor="{StaticResource Peach}"
+                            WidthRequest="44" HeightRequest="44" Padding="10">
+                        <Image Source="{Binding Icon}" />
+                    </Border>
+                    <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource Heading}"
+                           VerticalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+                </Grid>
+                <Label Text="{Binding Message}" />
+                <Button Text="{Binding Action}" IsVisible="{Binding HasAction}"
+                        Style="{StaticResource SoftAction}" Clicked="OnAccept" />
+                <Button Text="{Binding Dismiss}" Clicked="OnDismiss" />
+            </VerticalStackLayout>
+        </ScrollView>
     </Border>
 </toolkit:Popup>

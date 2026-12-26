@@ -1,43 +1,26 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp1.SignupPage"
-             BackgroundColor="{StaticResource Canvas}"
-             Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto,*,Auto" Padding="22,48,22,24">
-        <Grid ColumnDefinitions="Auto,*">
-            <Border WidthRequest="42" HeightRequest="42" Padding="0" BackgroundColor="{StaticResource Lilac}" StrokeThickness="0">
-                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
-                <Label Text="1" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
-            </Border>
-            <VerticalStackLayout Grid.Column="1" Margin="13,0,0,0" Spacing="1" VerticalOptions="Center">
-                <Label Text="FIRST SPROUT" Style="{StaticResource Eyebrow}" FontSize="10" />
-                <Label Text="Let’s make it yours" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Ink}" />
+             xmlns:local="clr-namespace:MauiApp1"
+             xmlns:vm="clr-namespace:MauiApp1.viewModel"
+             x:Class="MauiApp1.SignupPage" x:DataType="vm:signUpPageViewModel">
+    <Grid Style="{StaticResource PageGrid}" RowDefinitions="Auto,*,Auto">
+        <local:StepHeader Step="1" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="10" VerticalOptions="Center" Padding="0,16">
+                <Label Style="{StaticResource Title}" Text="What should we call you?" />
+                <Label Text="Your companion will greet you by name each day." FontSize="16" />
+                <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Style="{StaticResource Caption}" Text="Your name" />
+                        <Border Style="{StaticResource Field}">
+                            <Entry Text="{Binding UsernameEntry}" Placeholder="Enter your name" MaxLength="100"
+                                   ReturnCommand="{Binding ContinueCommand}" SemanticProperties.Description="Your name" />
+                        </Border>
+                        <Label Text="Choose a name you’re comfortable seeing in HatchMate." />
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
-        </Grid>
-
-        <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="24">
-            <VerticalStackLayout Spacing="7">
-                <Label Text="What should we call you?" Style="{StaticResource PageTitle}" FontSize="31" />
-                <Label Text="Your name will make this little world feel like home."
-                       Style="{StaticResource PageSubtitle}" />
-            </VerticalStackLayout>
-            <Border Style="{StaticResource InputCard}">
-                <Entry Text="{Binding UsernameEntry}" Placeholder="Your first name"
-                       PlaceholderColor="{StaticResource Muted}" TextColor="{StaticResource Ink}"
-                       FontSize="17" ReturnType="Next" />
-            </Border>
-            <Border BackgroundColor="{StaticResource Butter}" StrokeThickness="0" Padding="15">
-                <Border.StrokeShape><RoundRectangle CornerRadius="17" /></Border.StrokeShape>
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-                    <Label Text="☀" FontSize="20" TextColor="{StaticResource Warning}" />
-                    <Label Grid.Column="1" Text="No pressure — you can always change your routine later."
-                           Style="{StaticResource BodyCopy}" FontSize="12" VerticalOptions="Center" />
-                </Grid>
-            </Border>
-            <Button Text="Continue" Command="{Binding signUpCommand}" Style="{StaticResource PrimaryButton}" />
-        </VerticalStackLayout>
-
-        <Label Grid.Row="2" Text="STEP 1 OF 4" Style="{StaticResource Eyebrow}" HorizontalOptions="Center" />
+        </ScrollView>
+        <Button Grid.Row="2" Text="Continue" ImageSource="forward.png" ContentLayout="Right,8" Command="{Binding ContinueCommand}" />
     </Grid>
 </ContentPage>

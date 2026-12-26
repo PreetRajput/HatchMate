@@ -1,325 +1,252 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using HatchMate.Api;
-using MauiApp1.BaseClass;
 using MauiApp1.Interfaces;
 using MauiApp1.Services;
-using models.Dtos.UserDtos;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
-using System.Windows.Input;
 
-namespace MauiApp1.viewModel
+namespace MauiApp1.viewModel;
+
+public partial class GoalRow : ObservableObject
 {
-    public enum TaskMode
+    public Guid Id { get; init; }
+    public string Title { get; init; } = "";
+    public string Note { get; init; } = "";
+    public bool Completed { get; init; }
+    public bool HasNote => !string.IsNullOrWhiteSpace(Note);
+    public string ToggleHint => Completed ? $"Reopen {Title}" : $"Complete {Title}";
+    public string EditorTitle => Id == Guid.Empty ? "New goal" : "Editing goal";
+    [ObservableProperty] private bool editing;
+    [ObservableProperty] private GoalDraft draft = new();
+
+    public static GoalRow From(TaskItemDto task)
     {
-        ADD,
-        DONE,
-        PATCH
-    };
-    public enum Filter
-    {
-        Completed,
-        Pending
-    };
-    public partial class GoalsViewModel: ObservableObject
-    {
-        string? id;
-        int trash = 0;
-        int skip = 0;
-        int take = 10;
-        private IPopupService _popUp;
-        bool hasMoreTask;
-        [ObservableProperty]
-        bool isLoading = false;
-        public List<int> SkeletonItems { get; } =
-        [
-            1,2,3
-        ];
-        [ObservableProperty]
-        ObservableCollection<Filter> filters = new()
+        var parts = (task.Task ?? "").Split('\n', 2);
+        return new GoalRow
         {
-          Filter.Completed,
-          Filter.Pending
+            Id = task.Id,
+            Title = parts[0],
+            Note = parts.Length == 2 ? parts[1] : "",
+            Completed = task.IsCompleted
         };
-        private Filter selectedFilter= Filter.Pending;
-        public  Filter SelectedFilter
-        {
-            get
-            {
-                return selectedFilter;
-            }
-            set
-            {
-                selectedFilter = value;
-                OnPropertyChanged(nameof(SelectedFilter));
-                ShowFilteredTasks();
-            }
-        }
-        [ObservableProperty]
-        public TaskMode? taskName= TaskMode.ADD;
+    }
+}
 
-        bool forColor= true;
-        List<TaskList> NewAddedTasks = new List<TaskList>();
+public partial class GoalsViewModel(ApiService api, IPopupService feedback) : ObservableObject
+{
+    private const int PageSize = 20;
+    private bool showingCompleted;
+    private int pendingCount;
+    private int completedCount;
+    private bool hasMore;
+    private bool estimated;
+    private string CountSuffix => estimated ? "+" : "";
 
-        [ObservableProperty]
-        bool addBtnVisible = false;
+    public ObservableCollection<GoalRow> Rows { get; } = [];
+    [ObservableProperty] private bool busy;
+    [ObservableProperty] private bool failed;
+    [ObservableProperty] private string companion = "HatchMate";
+    [ObservableProperty] private string description = "Complete your daily goals to help your companion grow.";
+    [ObservableProperty] private string streak = "";
+    [ObservableProperty] private bool hasStreak;
+    public bool Pending => !showingCompleted;
+    public bool Completed => showingCompleted;
+    public string PendingLabel => $"Pending ({pendingCount})";
+    public string CompletedLabel => $"Completed ({completedCount}{CountSuffix})";
+    public string ProgressLabel => $"{completedCount}{CountSuffix} of {pendingCount + completedCount}{CountSuffix} completed";
+    public double Progress => (double)completedCount / Math.Max(1, completedCount + pendingCount);
+    public bool CanLoadMore => showingCompleted && hasMore;
+    public bool Empty => Rows.Count == 0 && !Busy && !Failed;
+    public string EmptyText => Completed ? "Your completed goals will appear here." :
+        pendingCount + completedCount > 0 ? "All caught up. Take a little breather." : "Plant your first small goal.";
+    public bool CanAdd => !Failed && !Completed && !Rows.Any(row => row.Editing);
 
-        [ObservableProperty]
-        string btnText= "+ Add Goals";
+    partial void OnBusyChanged(bool value) => OnPropertyChanged(nameof(Empty));
 
-        [ObservableProperty]
-        bool isEditing = false;
-
-        List<TaskItemDto>? currentIncompleteTasks;
-
-        [ObservableProperty]
-        ObservableCollection<TaskList> borderContext= new();
-
-        public const string auth_token = "auth_token";
-
-        private readonly ApiService _apiService;
-        public GoalsViewModel(ApiService api)
-        {
-            _popUp = AppService.GetService<IPopupService>();
-            _apiService= api;
-        }
-        [RelayCommand]
-        public async Task addingTasks()
-        {
-            try
-            {
-                currentIncompleteTasks = (await _apiService.RetrieveUserIncompleteTasksAsync())?.ToList();
-                var items = new List<TaskList>();
-                if (currentIncompleteTasks != null)
-                {
-                    for (int i = 0; i < currentIncompleteTasks.Count; i++)
-                    {
-                        items.Add(new TaskList
-                        {
-                            Goal = currentIncompleteTasks[i].Task,
-                            BgColor = "Transparent",
-                            Id = currentIncompleteTasks[i].Id,
-                            IsSelected = false,
-                            IsCompleted = currentIncompleteTasks[i].IsCompleted
-                        });
-                    }
-                }
-                BorderContext = new ObservableCollection<TaskList>(items);
-            }
-            catch(Exception ex)
-            {
-                Debug.WriteLine($"[Goals] Unable to load goals: {ex}");
-                await _popUp.OpenUserAddedPopUp("We couldn’t load your goals. Check your connection and try again.", "Goals unavailable");
-            }
-        }
-
-        [RelayCommand]
-        public void addMoreTasks()
-        {
-            IsEditing = true;
-            AddBtnVisible = true;
-            TaskName = TaskMode.DONE;
-        }
-
-        [RelayCommand]
-        public void addOneMoreTask()
-        {
-            TaskList newTask = new() { Goal = "" };
-            BorderContext.Add(newTask);
-            NewAddedTasks.Add(newTask);
-        }
-
-        [RelayCommand]
-        public async Task deleteTask(TaskList task)
-        {
-
-            Guid id = task.Id;
-            try
-            {
-                if(!(id == Guid.Empty))
-                {
-                  BorderContext.Remove(task);
-                  NewAddedTasks.Remove(task);
-                  await _apiService.DeleteTaskAsync(id);
-                }
-
-            }
-            catch(Exception ex)
-            {
-                Debug.WriteLine($"[Goals] Unable to delete goal: {ex}");
-                await _popUp.OpenUserAddedPopUp("We couldn’t delete that goal. Please try again.", "Goal not deleted");
-            }
-        }
-
-        [RelayCommand]
-        public void markAsCompleted(TaskList task)
-        {
-            task.BgColor = task.BgColor == "Transparent" ? "LightGreen" : "Transparent";
-            task.IsSelected = task.IsSelected != true;
-            foreach (var item in BorderContext)
-                {
-                    if (item.IsSelected)
-                    {
-                        TaskName = TaskMode.PATCH;
-                        forColor = false;
-                    }
-                }
-            if (forColor)
-            {
-                TaskName = TaskMode.ADD;
-            }
-                forColor= true;
-        }
-
-        [RelayCommand]
-        public async Task updateCompletedTask()
-        {
-            try
-            {
-                TasksIdDto UpdatedTasks = new();
-                UpdatedTasks.TaskIds ??= new List<Guid>();
-                var toProcess = BorderContext.Where(x => x.IsSelected).ToList();
-                foreach (var item in toProcess)
-                {
-                    UpdatedTasks.TaskIds.Add(item.Id);
-                    item.IsCompleted = !item.IsCompleted;
-                    item.IsSelected = !item.IsSelected;
-                    UpdatedTasks.IsCompleted = item.IsCompleted;
-                    BorderContext.Remove(item);
-                }
-                await _apiService.UpdateTaskToCompletedAsync(UpdatedTasks);
-                UpdatedTasks.TaskIds.Clear();
-                TaskName = TaskMode.ADD;
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[Goals] Unable to update goals: {ex}");
-                await _popUp.OpenUserAddedPopUp("We couldn’t update your goals. Please try again.", "Goals not updated");
-            }
-        }
-
-       
-
-        [RelayCommand]
-        [Obsolete]
-        public async Task addedMoreTasks()
-        {
-            trash = 0;
-            foreach (var item in BorderContext)
-            {
-                if (string.IsNullOrWhiteSpace(item.Goal))
-                {
-                   trash++;
-                   await Application.Current.MainPage.DisplayAlert("error", "please fill up all tasks", "OK");
-                }
-            }
-            if (trash == 0)
-            {
-                UserDetailsInfoDto updatedUserData = new();
-                TaskName = TaskMode.ADD;
-                AddBtnVisible = false;
-                IsEditing = false;
-                foreach (var item  in NewAddedTasks)
-                {
-                    updatedUserData.Tasks.Add(item.Goal!);
-                }
-                    List<TaskItemDto>? goalsList=  (await _apiService.PostTaskAsync(updatedUserData))?.ToList();
-                    for(int i= 0; i<goalsList?.Count; i++)
-                    {
-                        foreach (var item in BorderContext)
-                        {
-                            if (item.Id == Guid.Empty)
-                            {
-                                item.Id = goalsList.ElementAt(i).Id;
-                                break;
-                            }
-                        }
-                    }
-                NewAddedTasks.Clear();
-            }
-        }
-
-        public async Task ShowFilteredTasks()
-        {
-            try
-            {
-                TaskName = TaskMode.ADD;
-                if (SelectedFilter == Filter.Completed)
-                {
-                    var CompletedTasks = await _apiService.RetrieveUserCompletedTasksAsync(0, 10);
-                    hasMoreTask = CompletedTasks.HasMoreTask;
-                    var items = CompletedTasks.Tasks.Select(task => new TaskList
-                    {
-                        Goal = task.Task,
-                        BgColor = "Green",
-                        Id = task.Id,
-                        IsSelected = false,
-                        IsCompleted = task.IsCompleted
-                    }).ToList();
-                    BorderContext = new ObservableCollection<TaskList>(items);
-                }
-                else
-                {
-                    var IncompleteTasks = (await _apiService.RetrieveUserIncompleteTasksAsync())?.ToList() ?? new List<TaskItemDto>();
-                    var items = IncompleteTasks.Select(task => new TaskList
-                    {
-                        Goal = task.Task,
-                        BgColor = "Transparent",
-                        Id = task.Id,
-                        IsSelected = false,
-                        IsCompleted = task.IsCompleted
-                    }).ToList();
-                    BorderContext = new ObservableCollection<TaskList>(items);
-                }
-            }
-            catch(Exception ex)
-            {
-                Debug.WriteLine($"[Goals] Unable to filter goals: {ex}");
-                await _popUp.OpenUserAddedPopUp("We couldn’t refresh your goals. Check your connection and try again.", "Goals unavailable");
-            }
-        }
-        [RelayCommand]
-        public async Task LoadMoreTasks()
-        {
-            if(hasMoreTask)
-            { 
-                skip += take;
-                take = 10;
-                var completedTasks = await _apiService.RetrieveUserCompletedTasksAsync(skip, take);
-                hasMoreTask = completedTasks.HasMoreTask;
-                var newItems = completedTasks.Tasks.Select(task => new TaskList
-                {
-                    Goal = task.Task,
-                    BgColor = "Green",
-                    Id = task.Id,
-                    IsSelected = false,
-                    IsCompleted = task.IsCompleted
-                }).ToList();
-
-                var existing = BorderContext ?? new ObservableCollection<TaskList>();
-                var combined = existing.Concat(newItems).ToList();
-                BorderContext = new ObservableCollection<TaskList>(combined);
-            }
-        }
-        public partial class TaskList: ObservableObject
-        {
-            [ObservableProperty]
-            public string? goal;
-
-            public Guid Id;
-            
-            public bool IsCompleted;
-
-            public bool IsSelected;
-
-            [ObservableProperty]
-            public string? bgColor = "Transparent";
-
-        }
-
+    private void UpdateLabels()
+    {
+        foreach (var property in new[] { nameof(Pending), nameof(Completed), nameof(PendingLabel),
+            nameof(CompletedLabel), nameof(Progress), nameof(ProgressLabel), nameof(CanLoadMore),
+            nameof(Empty), nameof(EmptyText), nameof(CanAdd) })
+            OnPropertyChanged(property);
     }
 
+    [RelayCommand]
+    private Task RefreshAsync() => LoadAsync(showingCompleted);
+
+    [RelayCommand]
+    private async Task FilterAsync(string filter)
+    {
+        var completed = filter == "completed";
+        if (Busy || showingCompleted == completed) return;
+        if (Rows.Any(row => row.Editing) &&
+            !await feedback.ShowAsync("Discard your changes?", "The goal you’re editing hasn’t been saved.", "Discard", "Keep editing"))
+            return;
+        await LoadAsync(completed);
+    }
+
+    private async Task LoadAsync(bool completed)
+    {
+        Busy = true;
+        try
+        {
+            do
+            {
+                try
+                {
+                    var pending = await api.RetrieveUserIncompleteTasksAsync() ?? [];
+                    var summary = await api.GetDashboardAsync();
+                    var page = completed || summary is null ? await api.RetrieveUserCompletedTasksAsync(0, PageSize) : null;
+                    var pet = await api.GetPetAsync();
+                    if (pet is not null)
+                    {
+                        Companion = $"{pet.PetName} · Lv {Math.Max(pet.Pet_Level, summary?.Level ?? 0)}";
+                        Description = $"Complete your daily goals to keep {pet.PetName} energized and growing.";
+                    }
+                    Streak = $"{summary?.StreakDays} day streak";
+                    HasStreak = summary?.StreakDays > 0;
+                    pendingCount = pending.Count;
+                    completedCount = summary?.CompletedCount ?? page?.Tasks.Count ?? 0;
+                    estimated = summary is null && page?.HasMoreTask == true;
+                    showingCompleted = completed;
+                    hasMore = page?.HasMoreTask == true;
+                    Rows.Clear();
+                    foreach (var task in completed ? page!.Tasks : pending) Rows.Add(GoalRow.From(task));
+                    Failed = false;
+                    return;
+                }
+                catch (Exception error)
+                {
+                    Failed = true;
+                    if (!await feedback.ErrorAsync(error, "Goals unavailable",
+                        "We couldn’t refresh your goals. Please try again.", retry: true)) return;
+                }
+            } while (true);
+        }
+        finally
+        {
+            Busy = false;
+            UpdateLabels();
+        }
+    }
+
+    [RelayCommand]
+    private async Task MoreAsync()
+    {
+        if (Busy || !CanLoadMore) return;
+        Busy = true;
+        try
+        {
+            var page = await api.RetrieveUserCompletedTasksAsync(Rows.Count, PageSize);
+            foreach (var task in page.Tasks) Rows.Add(GoalRow.From(task));
+            hasMore = page.HasMoreTask;
+            if (estimated)
+            {
+                completedCount = Rows.Count;
+                estimated = hasMore;
+            }
+            UpdateLabels();
+        }
+        catch (Exception error)
+        {
+            await feedback.ErrorAsync(error, "Goals unavailable", "Tap Load more to try again.");
+        }
+        finally { Busy = false; }
+    }
+
+    [RelayCommand]
+    private void Add()
+    {
+        if (!CanAdd || Busy) return;
+        Rows.Add(new GoalRow { Editing = true });
+        UpdateLabels();
+    }
+
+    [RelayCommand]
+    private void Edit(GoalRow row)
+    {
+        if (Busy || Rows.Any(item => item.Editing)) return;
+        row.Draft = new GoalDraft { Title = row.Title, Note = row.Note };
+        row.Editing = true;
+        UpdateLabels();
+    }
+
+    [RelayCommand]
+    private void Cancel(GoalRow row)
+    {
+        if (row.Id == Guid.Empty) Rows.Remove(row);
+        else row.Editing = false;
+        UpdateLabels();
+    }
+
+    [RelayCommand]
+    private async Task SaveAsync(GoalRow row)
+    {
+        if (Busy) return;
+        if (string.IsNullOrWhiteSpace(row.Draft.Title))
+        {
+            await feedback.ShowAsync("Give your goal a name", "Write one small thing you want to do.");
+            return;
+        }
+
+        Busy = true;
+        try
+        {
+            var text = row.Draft.Text;
+            if (row.Id == Guid.Empty)
+            {
+                var saved = await api.PostTaskAsync(new() { Tasks = [text] });
+                Rows[Rows.IndexOf(row)] = GoalRow.From(saved!.Single());
+                pendingCount++;
+            }
+            else
+            {
+                await api.EditGoalAsync(row.Id, text);
+                Rows[Rows.IndexOf(row)] = GoalRow.From(new TaskItemDto { Id = row.Id, Task = text, IsCompleted = row.Completed });
+            }
+            UpdateLabels();
+        }
+        catch (Exception error)
+        {
+            await feedback.ErrorAsync(error, "Goal not saved", "Your draft is still here. Tap Save to try again.");
+        }
+        finally { Busy = false; }
+    }
+
+    [RelayCommand]
+    private async Task ToggleAsync(GoalRow row)
+    {
+        if (Busy || Rows.Any(item => item.Editing)) return;
+        Busy = true;
+        try
+        {
+            await api.UpdateTaskToCompletedAsync(new TasksIdDto { TaskIds = [row.Id], IsCompleted = !row.Completed });
+            await LoadAsync(showingCompleted);
+        }
+        catch (Exception error)
+        {
+            await feedback.ErrorAsync(error, "Goal not updated", "Please try checking off your goal again.");
+        }
+        finally { Busy = false; }
+    }
+
+    [RelayCommand]
+    private async Task DeleteAsync(GoalRow row)
+    {
+        if (Busy || !await feedback.ShowAsync("Delete goal?", row.Title, "Delete goal", "Keep goal")) return;
+        Busy = true;
+        try
+        {
+            await api.DeleteTaskAsync(row.Id);
+            Rows.Remove(row);
+            if (row.Completed) completedCount--;
+            else pendingCount--;
+            UpdateLabels();
+        }
+        catch (Exception error)
+        {
+            await feedback.ErrorAsync(error, "Goal not deleted", "We couldn’t remove that goal. Please try again.");
+        }
+        finally { Busy = false; }
+    }
 }

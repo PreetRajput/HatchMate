@@ -1,20 +1,24 @@
 using MauiApp1.viewModel;
-using models.Dtos;
-using System.Threading.Tasks;
 
 namespace MauiApp1;
 
 public partial class NewPage5 : ContentPage
 {
-	public NewPage5(NewPage5ViewModel vm)
-	{
+    public NewPage5(NewPage5ViewModel viewModel)
+    {
         InitializeComponent();
-        BindingContext = vm;
+        BindingContext = viewModel;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
-		(BindingContext as NewPage5ViewModel)?.animatingEggCommand.Execute(null);
+        CompanionMotion.Reveal(Artwork);
+    }
+
+    protected override void OnDisappearing()
+    {
+        Artwork.AbortAnimation("Reveal");
+        base.OnDisappearing();
     }
 }

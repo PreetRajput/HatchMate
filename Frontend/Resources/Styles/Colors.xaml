@@ -1,66 +1,21 @@
-﻿<?xml version="1.0" encoding="UTF-8" ?>
-<?xaml-comp compile="true" ?>
-<ResourceDictionary 
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
-
-    <!-- Note: For Android please see also Platforms\Android\Resources\values\colors.xml -->
-
-    <Color x:Key="Primary">#6D5DFB</Color>
-    <Color x:Key="PrimaryDark">#4B3AC7</Color>
-    <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
-    <Color x:Key="Secondary">#EDE9FF</Color>
-    <Color x:Key="SecondaryDarkText">#D9D2FF</Color>
-    <Color x:Key="Tertiary">#FF8A65</Color>
-
-    <!-- HatchMate palette: warm, optimistic, and calm enough for daily use. -->
-    <Color x:Key="Ink">#25213D</Color>
-    <Color x:Key="InkSoft">#5F5A78</Color>
-    <Color x:Key="Muted">#918BA8</Color>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+    <Color x:Key="Primary">#4B3AC7</Color>
+    <Color x:Key="Violet">#6D5DFB</Color>
+    <Color x:Key="Lilac">#F3EEFF</Color>
     <Color x:Key="Canvas">#F8F7FC</Color>
-    <Color x:Key="Surface">#FFFFFF</Color>
-    <Color x:Key="SurfaceSoft">#F2F0FF</Color>
-    <Color x:Key="Lilac">#EAE6FF</Color>
-    <Color x:Key="Lavender">#DCD5FF</Color>
-    <Color x:Key="Peach">#FFF0E9</Color>
-    <Color x:Key="Butter">#FFF5D9</Color>
+    <Color x:Key="Ink">#25213D</Color>
+    <Color x:Key="Muted">#5F5A78</Color>
+    <Color x:Key="Outline">#DDD9EC</Color>
+    <Color x:Key="Track">#EAE7F5</Color>
     <Color x:Key="Mint">#E5F8F0</Color>
+    <Color x:Key="Pine">#0B3B28</Color>
+    <Color x:Key="Success">#146C43</Color>
+    <Color x:Key="Butter">#FFF5D9</Color>
+    <Color x:Key="Honey">#3A2B00</Color>
     <Color x:Key="Sky">#E6F3FF</Color>
-    <Color x:Key="Success">#3DAA7C</Color>
-    <Color x:Key="Warning">#E99A3D</Color>
-    <Color x:Key="Danger">#D95C67</Color>
-
-    <!-- Compatibility names retained for platform-generated defaults. -->
-    <Color x:Key="White">#FFFFFF</Color>
-    <Color x:Key="Black">#000000</Color>
-    <Color x:Key="Magenta">#6D5DFB</Color>
-    <Color x:Key="MidnightBlue">#25213D</Color>
-    <Color x:Key="OffBlack">#171527</Color>
-
-    <Color x:Key="Gray100">#F2F1F6</Color>
-    <Color x:Key="Gray200">#E4E1EC</Color>
-    <Color x:Key="Gray300">#CBC7D7</Color>
-    <Color x:Key="Gray400">#AAA5BC</Color>
-    <Color x:Key="Gray500">#817B96</Color>
-    <Color x:Key="Gray600">#625D73</Color>
-    <Color x:Key="Gray900">#302B46</Color>
-    <Color x:Key="Gray950">#211D34</Color>
-
-    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
-    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
-    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
-    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
-    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
-    <SolidColorBrush x:Key="CanvasBrush" Color="{StaticResource Canvas}"/>
-    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource Surface}"/>
-    <SolidColorBrush x:Key="LilacBrush" Color="{StaticResource Lilac}"/>
-
-    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
-    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
-    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
-    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
-    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
-    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
-    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
-    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+    <Color x:Key="Ocean">#0C3052</Color>
+    <Color x:Key="Peach">#FFEDE8</Color>
+    <Color x:Key="Rust">#5E1700</Color>
+    <Color x:Key="Coral">#FF8A65</Color>
 </ResourceDictionary>

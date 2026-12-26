@@ -1,118 +1,65 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MauiApp1.BaseClass;
 using MauiApp1.Interfaces;
 using MauiApp1.Services;
-using models.Dtos.GitHubDtos;
 using models.Dtos.UserDtos;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 
-namespace MauiApp1.viewModel
+namespace MauiApp1.viewModel;
+
+public partial class loginPageViewModel(AuthApiService auth, ApiService api, IPopupService feedback) : ObservableObject
 {
-    public partial class loginPageViewModel: ObservableObject
+    [ObservableProperty] private bool busy;
+    [ObservableProperty] private string buttonText = "Continue with GitHub";
+
+    [RelayCommand]
+    private async Task LoginAsync()
     {
-        [ObservableProperty]
-        string loginBtnText = "Login";
-        private IPopupService _popUp;
-
-        private bool CanClick = true;
-        public bool canClick 
-        { 
-            get
-            {
-                return CanClick;
-            }
-            set
-            {
-                SetProperty(ref CanClick, value);
-            }
-        }
-
-        private readonly AuthApiService _authApiService;
-        private readonly ApiService _apiService;
-
-        public loginPageViewModel(AuthApiService authApiService, ApiService apiService)
+        try
         {
-            _authApiService = authApiService;
-            _apiService = apiService;
-            _popUp = AppService.GetService<IPopupService>();
-
-        }
-
-        [RelayCommand(CanExecute = nameof(canClick))]
-        public async Task loginClicked()
-        {
-            try
+            Busy = true;
+            bool retry;
+            do
             {
-                // Fetch GitHub OAuth config from backend
-                var config = await _apiService.GetAsync();
-                
-                if (config == null)
+                ButtonText = "Connecting to GitHub…";
+                try
                 {
-                    await _popUp.OpenUserAddedPopUp("We couldn’t load the sign-in configuration. Make sure the API is running and try again.", "Sign-in unavailable");
-                    return;
-                }
-
-                var authUrl = new Uri(config.AuthUrl);
-                var callbackUrl = new Uri(config.RedirectUri);
-
-                var result = await WebAuthenticator.AuthenticateAsync(authUrl, callbackUrl);
-
-                canClick = false;
-                LoginBtnText = "Processing...";
-
-                if (result.Properties.TryGetValue("code", out var code))
-                {
-                                   
-                    GitHubCodeDto dto = new GitHubCodeDto { code = code };
-                    
-                    // Exchange the one-time code and issue the HatchMate token server-side.
-                    UserAuthResponseDto? check = await _authApiService.GetTokenAsync(dto);
-                    if (check != null)
+                    var config = await api.GetAsync() ?? throw new InvalidOperationException();
+                    WebAuthenticatorResult result;
+                    try
                     {
-                        await SecureStorage.SetAsync("auth_token", check.Token);
-                        if (check.IsNewUser)
-                        {
-                            var page = ((App)Application.Current).Services.GetRequiredService<SignupPage>();
-                            await Application.Current.MainPage.Navigation.PushAsync(page);
-                        }
-                        else
-                        {
-                            Application.Current.MainPage = new AppShell();
-                        }
+                        result = await WebAuthenticator.AuthenticateAsync(new Uri(config.AuthUrl), new Uri(config.RedirectUri));
                     }
-                    else
+                    catch (OperationCanceledException)
                     {
-                        await _popUp.OpenUserAddedPopUp("The server did not return a valid sign-in token. Please try again.", "Sign-in failed");
-                        canClick = true;
-                        LoginBtnText = "Login";
                         return;
                     }
+
+                    if (!result.Properties.TryGetValue("code", out var code) || string.IsNullOrWhiteSpace(code))
+                        throw new InvalidOperationException();
+
+                    ButtonText = "Signing in…";
+                    var response = await auth.GetTokenAsync(new models.Dtos.GitHubDtos.GitHubCodeDto { code = code });
+                    if (string.IsNullOrWhiteSpace(response?.Token)) throw new InvalidOperationException();
+
+                    await SecureStorage.SetAsync("auth_token", response.Token);
+                    var app = (App)Application.Current!;
+                    if (response.IsNewUser)
+                        await app.Windows[0].Page!.Navigation.PushAsync(app.Services.GetRequiredService<SignupPage>());
+                    else
+                        app.Windows[0].Page = new AppShell();
+                    return;
                 }
-            }
-            catch (TaskCanceledException ex)
-            {
-                Debug.WriteLine($"[Login] Authentication cancelled: {ex}");
-                await _popUp.OpenUserAddedPopUp("No worries — you can try again whenever you’re ready.", "Sign-in cancelled");
-                canClick = true;
-                LoginBtnText = "Login";
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[Login] Authentication failed: {ex}");
-                await _popUp.OpenUserAddedPopUp("We couldn’t connect to sign you in. Check your network and try again.", "Sign-in failed");
-                canClick = true;
-                LoginBtnText = "Login";
-            }
+                catch (Exception error)
+                {
+                    retry = await feedback.ErrorAsync(error, "Sign-in unavailable",
+                        "We couldn’t finish signing in with GitHub. Please try again.", retry: true);
+                }
+            } while (retry);
+        }
+        finally
+        {
+            Busy = false;
+            ButtonText = "Continue with GitHub";
         }
     }
-    }
+}

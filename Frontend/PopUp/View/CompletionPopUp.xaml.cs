@@ -1,17 +1,18 @@
-namespace MauiApp1.PopUp.View;
 using CommunityToolkit.Maui.Views;
-using MauiApp1.BaseClass;
-using MauiApp1.PopUp.ViewModels;
+
+namespace MauiApp1.PopUp.View;
 
 public partial class CompletionPopUp : Popup
 {
-	public CompletionPopUp()
-	{
-        CompletionPopUp_ViewModel? vm = BindingContext as CompletionPopUp_ViewModel;
-        InitializeComponent();
-	}
-	public async void OnClickAsync(object sender, EventArgs e)
-	{
-		await CloseAsync();
-	}
+    public bool Accepted { get; private set; }
+
+    public CompletionPopUp() => InitializeComponent();
+
+    private async void OnAccept(object? sender, EventArgs args)
+    {
+        Accepted = true;
+        await CloseAsync();
+    }
+
+    private async void OnDismiss(object? sender, EventArgs args) => await CloseAsync();
 }

@@ -47,6 +47,20 @@ namespace WebApplication1.Controllers
                 return Unauthorized();
             return Ok(await _taskService.RetrieveSomeCompletedTasks(userId, skip, take, cancellationToken));
         }
+        [HttpPut("{id:guid}")]
+        [Authorize]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> EditGoal(Guid id, [FromBody] EditGoalDto dto, CancellationToken cancellationToken)
+        {
+            if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+                return Unauthorized();
+
+            return await _taskService.EditGoalAsync(userId, id, dto.Text, cancellationToken)
+                ? NoContent()
+                : NotFound();
+        }
+
         [HttpDelete("{id}")]
         [Authorize]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
