@@ -1,46 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp1.chooseEgg">
-
-    <!-- Outer Grid with rows -->
-    <Grid RowDefinitions="Auto,*" Padding="20" RowSpacing="20">
-
-        <!-- Background image covering all rows -->
-        <Image Source="eggbg.jpg"
-               Aspect="Fill"
-               Opacity="0.7"
-               Grid.RowSpan="2"/>
-
-        <VerticalStackLayout Grid.Row="1" Spacing="20" HorizontalOptions="Center" VerticalOptions="Center">
-            <!-- Egg 1 -->
-            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
-                <Image Source="egg1.png" HeightRequest="120" WidthRequest="120"/>
-                <Button Text="Choose"
-                        BackgroundColor="#FFD54F"
-                        TextColor="Black"
-                        CornerRadius="25"
-                        WidthRequest="120"
-                        HeightRequest="40"
-                        Command="{Binding choosedEggCommand}"
-                        CommandParameter="cow"
-                        />
+             x:Class="MauiApp1.chooseEgg"
+             BackgroundColor="{StaticResource Canvas}"
+             Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="22,48,22,28" Spacing="24">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border WidthRequest="42" HeightRequest="42" Padding="0" BackgroundColor="{StaticResource Butter}" StrokeThickness="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                    <Label Text="2" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Warning}" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Margin="13,0,0,0" Spacing="1" VerticalOptions="Center">
+                    <Label Text="FIND YOUR FRIEND" Style="{StaticResource Eyebrow}" FontSize="10" />
+                    <Label Text="Choose your egg" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Ink}" />
+                </VerticalStackLayout>
+            </Grid>
+            <VerticalStackLayout Spacing="7">
+                <Label Text="Which little buddy feels like you?" Style="{StaticResource PageTitle}" FontSize="30" />
+                <Label Text="They all grow with you. Pick the one that makes you smile."
+                       Style="{StaticResource PageSubtitle}" />
             </VerticalStackLayout>
 
-            <!-- Egg 2 -->
-            <VerticalStackLayout Spacing="10" HorizontalOptions="Center">
-                <Image Source="egg2.png" HeightRequest="120" WidthRequest="120"/>
-                <Button Text="Choose"
-                        BackgroundColor="#FFD54F"
-                        TextColor="Black"
-                        CornerRadius="25"
-                        WidthRequest="120"
-                        HeightRequest="40"
-                        Command="{Binding choosedEggCommand}"
-                        CommandParameter="DragonWarrior"
-                    />
-            </VerticalStackLayout>
-
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Border Grid.Column="0" BackgroundColor="{StaticResource Surface}" Padding="14" StrokeThickness="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+                    <Border.Shadow><Shadow Brush="Black" Opacity="0.06" Radius="12" Offset="0,4" /></Border.Shadow>
+                    <VerticalStackLayout Spacing="12">
+                        <Border BackgroundColor="{StaticResource Peach}" Padding="9" StrokeThickness="0">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                            <Image Source="egg1.png" HeightRequest="142" Aspect="AspectFit" />
+                        </Border>
+                        <Label Text="Clover" FontFamily="OpenSansSemibold" FontSize="17" TextColor="{StaticResource Ink}" HorizontalOptions="Center" />
+                        <Label Text="Warm, curious, and quietly brave." Style="{StaticResource BodyCopy}" FontSize="11" HorizontalTextAlignment="Center" />
+                        <Button Text="Choose" Style="{StaticResource SecondaryButton}" Command="{Binding choosedEggCommand}" CommandParameter="cow" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}" Padding="14" StrokeThickness="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+                    <Border.Shadow><Shadow Brush="Black" Opacity="0.06" Radius="12" Offset="0,4" /></Border.Shadow>
+                    <VerticalStackLayout Spacing="12">
+                        <Border BackgroundColor="{StaticResource Sky}" Padding="9" StrokeThickness="0">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                            <Image Source="egg2.png" HeightRequest="142" Aspect="AspectFit" />
+                        </Border>
+                        <Label Text="Nova" FontFamily="OpenSansSemibold" FontSize="17" TextColor="{StaticResource Ink}" HorizontalOptions="Center" />
+                        <Label Text="Bright, bold, and ready to explore." Style="{StaticResource BodyCopy}" FontSize="11" HorizontalTextAlignment="Center" />
+                        <Button Text="Choose" Style="{StaticResource SecondaryButton}" Command="{Binding choosedEggCommand}" CommandParameter="DragonWarrior" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+            <Label Text="STEP 2 OF 4" Style="{StaticResource Eyebrow}" HorizontalOptions="Center" />
         </VerticalStackLayout>
-
-    </Grid>
+    </ScrollView>
 </ContentPage>

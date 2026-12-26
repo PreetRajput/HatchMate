@@ -1,34 +1,36 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
-             x:Class="MauiApp1.PopUp.View.CompletionPopUp">
-
-    <Border
-        WidthRequest="320"
-        Padding="25"
-        HeightRequest="120"
-        BackgroundColor="White"
-        StrokeShape="RoundRectangle 20">
-
-        <VerticalStackLayout Spacing="15">
-            <Label
-                Text="{Binding Title}"
-                FontSize="24"
-                FontAttributes="Bold"
-                HorizontalOptions="Center"
-                TextColor="Black" />
-            <ScrollView
-                HeightRequest="30">
-                <Label
-                    Text="{Binding Message}"
-                    HorizontalOptions="Center"
-                    TextColor="Red" />
+               xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+               xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+               x:Class="MauiApp1.PopUp.View.CompletionPopUp"
+               Color="Transparent"
+               CanBeDismissedByTappingOutsideOfPopup="True">
+    <Border WidthRequest="340" Padding="20" BackgroundColor="{StaticResource Surface}" StrokeThickness="0">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="26" />
+        </Border.StrokeShape>
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.22" Radius="24" Offset="0,8" />
+        </Border.Shadow>
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border WidthRequest="42" HeightRequest="42" Padding="0"
+                        BackgroundColor="{StaticResource Peach}" StrokeThickness="0">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                    <Label Text="!" FontFamily="OpenSansSemibold" FontSize="22" TextColor="{StaticResource Danger}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="HATCHMATE NOTE" Style="{StaticResource Eyebrow}" FontSize="9" />
+                    <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="19" TextColor="{StaticResource Ink}" />
+                </VerticalStackLayout>
+                <Label Grid.Column="2" Text="✦" FontSize="18" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+            </Grid>
+            <BoxView Grid.Row="1" HeightRequest="1" BackgroundColor="{StaticResource Gray200}" />
+            <ScrollView Grid.Row="2" MaximumHeightRequest="130">
+                <Label Text="{Binding Message}" Style="{StaticResource BodyCopy}" FontSize="14" />
             </ScrollView>
-            <Button
-                Text="Done"
-                Clicked="OnClickAsync"/>
-        </VerticalStackLayout>
-
+            <Button Grid.Row="3" Text="Got it" Clicked="OnClickAsync" Style="{StaticResource PrimaryButton}" HeightRequest="48" />
+        </Grid>
     </Border>
 </toolkit:Popup>

@@ -82,7 +82,8 @@ namespace MauiApp1.viewModel
             }
             catch(Exception e)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", e.ToString());
+                Debug.WriteLine($"[Pet] Unable to load pet animations: {e}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t load your pet right now. Check your connection and try again.", "Pet unavailable");
                 return;
             }
 
@@ -112,7 +113,8 @@ namespace MauiApp1.viewModel
             catch (OperationCanceledException) { /* expected */ }
             catch (Exception e)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", e.ToString());
+                Debug.WriteLine($"[Pet] Idle animation failed: {e}");
+                await _popUp.OpenUserAddedPopUp("Your pet is taking a tiny pause. Try the emote again in a moment.", "Animation paused");
             }
         }
 
@@ -136,7 +138,8 @@ namespace MauiApp1.viewModel
             }
             catch (Exception e)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", e.ToString());
+                Debug.WriteLine($"[Pet] Emote animation failed: {e}");
+                await _popUp.OpenUserAddedPopUp("That emote missed its cue. Please try again.", "Animation paused");
             }
             finally
             {

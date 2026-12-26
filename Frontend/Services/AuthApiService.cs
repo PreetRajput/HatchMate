@@ -3,6 +3,7 @@ using MauiApp1.Interfaces;
 using models.Dtos.GitHubDtos;
 using models.Dtos.UserDtos;
 using System;
+using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -28,7 +29,8 @@ namespace MauiApp1.Services
                 var content = await response.Content.ReadFromJsonAsync<UserAuthResponseDto>();
                 if (!response.IsSuccessStatusCode)
                 {
-                    await _popUp.OpenUserAddedPopUp("Unhandled Exception", $"[AuthApiService] GetTokenAsync getToken one failed: {(int)response.StatusCode} {content}");
+                    Debug.WriteLine($"[AuthApiService] GitHub token exchange failed: {(int)response.StatusCode} {content}");
+                    await _popUp.OpenUserAddedPopUp("GitHub sign-in was rejected. Please try again.", "Sign-in failed");
                     return null;
                 }
 
@@ -36,7 +38,8 @@ namespace MauiApp1.Services
             }
             catch (Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[AuthApiService] Token exchange exception: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t complete sign-in right now. Check your connection and try again.", "Sign-in unavailable");
                 return null;
             }
         }

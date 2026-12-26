@@ -2,18 +2,18 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:local="clr-namespace:MauiApp1"
        x:Class="MauiApp1.AppShell"
-       Title="MyApp"
+       Title="HatchMate"
        >
 
 
     <TabBar>
-        <Tab Icon="trophy.png">
+        <Tab Title="Goals" Icon="trophy.png">
             <ShellContent x:Name="GoalsContent" />
         </Tab>
-        <Tab Icon="pet.png">
+        <Tab Title="Pet" Icon="pet.png">
             <ShellContent x:Name="PetContent" />
         </Tab>
-        <Tab Icon="settings.png">
+        <Tab Title="Settings" Icon="settings.png">
             <ShellContent x:Name="AppSettingsContent" />
         </Tab>
     </TabBar>
