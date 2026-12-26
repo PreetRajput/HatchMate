@@ -1,63 +1,43 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using models.Dtos.PetDtos;
-using models.Entities;
-using MongoDB.Driver;
 using System.Security.Claims;
 using WebApplication1.services;
 
-namespace WebApplication1.Controllers
+namespace WebApplication1.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public sealed class PetController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class PetController : ControllerBase
+    private readonly PetService _petService;
+
+    public PetController(PetService petService)
     {
-        public PetService _petService { get; set; }
+        _petService = petService;
+    }
 
-        public PetController(PetService petService)
-        {
-            _petService = petService;
-        }
+    [HttpPost]
+    public async Task<ActionResult<PetInfoDto>> CreatePet(
+        [FromBody] PetInfoDto dto,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
 
-        [HttpPost]
-        [Authorize]
-        public async Task postPetInfo([FromBody] PetInfoDto dto)
-        {
-            try
-            {
-                Console.WriteLine("Entered ");
-                var UserIdVal = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var UserId = Guid.Parse(UserIdVal);
-                await _petService.PostingPetData(dto, UserId);
-                Console.WriteLine("exikt");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("this is an error", ex.ToString());
-            }
+        return Ok(await _petService.CreatePetAsync(dto, userId, cancellationToken));
+    }
 
-        }
+    [HttpGet]
+    public async Task<ActionResult<PetInfoDto>> GetPet(CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
 
-        [HttpGet]
-        [Authorize]
-        public async Task<PetInfoDto?> getPetInfo()
-        {
-            try
-            {
-                var UserIdVal = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (UserIdVal is not null)
-                {
-                    var UserId = Guid.Parse(UserIdVal);
-                    return await _petService.RetrievingPetInfo(UserId);
-                }
-                else
-                    throw new Exception("UserId is not availabe probably an api claims issue");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("get pet ",ex.ToString());
-                return null;
-            }
-        }
+        var pet = await _petService.GetPetAsync(userId, cancellationToken);
+        if (pet == null)
+            return NotFound();
+        return Ok(pet);
     }
 }

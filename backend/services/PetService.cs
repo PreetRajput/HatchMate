@@ -1,52 +1,34 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Mvc;
+using AutoMapper;
 using models.Dtos.PetDtos;
 using models.Entities;
 using MongoDB.Driver;
 
-namespace WebApplication1.services
+namespace WebApplication1.services;
+
+public class PetService
 {
-    public class PetService
+    private readonly IMongoCollection<PetEntity> _pets;
+    private readonly IMapper _mapper;
+
+    public PetService(MongoDBService mongo, IMapper mapper)
     {
-        public IMongoCollection<PetEntity> _pet;
-        public IMapper _mapper;
-        public PetService(MongoDBService mongo, IMapper mapper)
-        {
-            _pet = mongo.GetCollection<PetEntity>("PetDetails");
-            _mapper = mapper;
-        }
-        public async Task PostingPetData(PetInfoDto dto, Guid UserId)
-        {
-            try
-            {
-                var PetEntity = _mapper.Map<PetEntity>(dto);
-                var PetId = Guid.NewGuid();
-                PetEntity.Id = PetId;
-                PetEntity.UserId = UserId;
-                Console.WriteLine(PetEntity.Id +"huhuhhuhu"+ PetEntity.UserId);
-                await _pet.InsertOneAsync(PetEntity);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.ToString());
-            }
-        }
+        _pets = mongo.GetCollection<PetEntity>("PetDetails");
+        _mapper = mapper;
+    }
 
-        public async Task<PetInfoDto?> RetrievingPetInfo(Guid Id)
-        {
-            try
-            {
-                var filter = Builders<PetEntity>.Filter.Where(x => x.UserId == Id);
-                var res= await _pet.Find(filter).FirstOrDefaultAsync();
-                if (res == null) return null;
-                return _mapper.Map<PetInfoDto>(res);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($" get pet error {ex.Message}");
-                return null;
-            }
-        }
+    public async Task<PetInfoDto> CreatePetAsync(PetInfoDto dto, Guid userId, CancellationToken cancellationToken = default)
+    {
+        var entity = _mapper.Map<PetEntity>(dto);
+        entity.Id = Guid.NewGuid();
+        entity.UserId = userId;
+        await _pets.InsertOneAsync(entity, cancellationToken: cancellationToken);
+        return _mapper.Map<PetInfoDto>(entity);
+    }
 
+    public async Task<PetInfoDto?> GetPetAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var entity = await _pets.Find(pet => pet.UserId == userId)
+            .FirstOrDefaultAsync(cancellationToken);
+        return entity == null ? null : _mapper.Map<PetInfoDto>(entity);
     }
 }

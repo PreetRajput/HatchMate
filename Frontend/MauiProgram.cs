@@ -1,5 +1,6 @@
 ﻿using HatchMate.Api;
 using MauiApp1.Services;
+using MauiApp1.Configuration;
 using MauiApp1.Services.Generated;
 using MauiApp1.viewModel;
 using Microsoft.Extensions.Logging;
@@ -27,15 +28,16 @@ namespace MauiApp1
             }).UseMauiCommunityToolkit();
             builder.Services.AddSingleton<IPopupService, PopUpService>();
             builder.Services.AddSingleton<ApiService>();
-            builder.Services.AddSingleton<AuthApiService>();
             builder.Services.AddSingleton<UserDetailsInfoDto>();
             builder.Services.AddTransient<AuthHandler>();
 
-            builder.Services.AddHttpClient<IAuthClient, AuthClient>(client => client.BaseAddress = new Uri("http://10.24.155.226:5000/")).AddHttpMessageHandler<AuthHandler>();
-            builder.Services.AddHttpClient<IPetClient, PetClient>(client => client.BaseAddress = new Uri("http://10.24.155.226:5000/")).AddHttpMessageHandler<AuthHandler>();
-            builder.Services.AddHttpClient<ISeedClient, SeedClient>(client => client.BaseAddress = new Uri("http://10.24.155.226:5000/")).AddHttpMessageHandler<AuthHandler>();
-            builder.Services.AddHttpClient<ITaskClient, TaskClient>(client => client.BaseAddress = new Uri("http://10.24.155.226:5000/")).AddHttpMessageHandler<AuthHandler>();
-            builder.Services.AddHttpClient<IUsersClient, UsersClient>(client => client.BaseAddress = new Uri("http://10.24.155.226:5000/")).AddHttpMessageHandler<AuthHandler>();
+            var apiBaseAddress = ApiEndpoint.GetBaseAddress();
+            builder.Services.AddHttpClient<AuthApiService>(client => client.BaseAddress = apiBaseAddress);
+            builder.Services.AddHttpClient<IAuthClient, AuthClient>(client => client.BaseAddress = apiBaseAddress).AddHttpMessageHandler<AuthHandler>();
+            builder.Services.AddHttpClient<IPetClient, PetClient>(client => client.BaseAddress = apiBaseAddress).AddHttpMessageHandler<AuthHandler>();
+            builder.Services.AddHttpClient<ISeedClient, SeedClient>(client => client.BaseAddress = apiBaseAddress).AddHttpMessageHandler<AuthHandler>();
+            builder.Services.AddHttpClient<ITaskClient, TaskClient>(client => client.BaseAddress = apiBaseAddress).AddHttpMessageHandler<AuthHandler>();
+            builder.Services.AddHttpClient<IUsersClient, UsersClient>(client => client.BaseAddress = apiBaseAddress).AddHttpMessageHandler<AuthHandler>();
             
             builder.Services.AddTransient<loginPage>();
             builder.Services.AddTransient<SignupPage>();

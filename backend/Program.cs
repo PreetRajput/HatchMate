@@ -1,23 +1,30 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using WebApplication1.Infrastructure;
 using WebApplication1.Seed;
 using WebApplication1.services;
 
 var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
-Console.WriteLine("Starting application...");
-builder.WebHost.UseUrls("http://0.0.0.0:5000");
+builder.WebHost.UseUrls(builder.Configuration["ASPNETCORE_URLS"] ?? "http://0.0.0.0:5000");
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddHealthChecks().AddCheck<MongoHealthCheck>("mongodb");
 builder.Services.AddOpenApiDocument(configure =>
 {
-    configure.Title = "My API";
+    configure.Title = "HatchMate API";
     configure.Version = "v1";
 });
 builder.Services.AddSwaggerGen();
 builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
 var jwtKeyString = builder.Configuration["Jwt:Key"];
+var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+var jwtAudience = builder.Configuration["Jwt:Audience"];
 if (string.IsNullOrEmpty(jwtKeyString))
 {
     throw new InvalidOperationException("Configuration value 'Jwt:Key' is missing. Add a secure key of at least 32 bytes (256 bits).");
@@ -27,28 +34,35 @@ if (jwtKeyBytes.Length < 32)
 {
     throw new InvalidOperationException($"Configuration value 'Jwt:Key' must be at least 32 bytes (256 bits). Current length: {jwtKeyBytes.Length} bytes.");
 }
-builder.Services.AddAuthentication("Bearer").AddJwtBearer(options => {
+if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException("Configuration values 'Jwt:Issuer' and 'Jwt:Audience' are required.");
+}
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options => {
     options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]))
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
+            IssuerSigningKey = new SymmetricSecurityKey(jwtKeyBytes)
         };
     });
 builder.Services.AddSingleton<MongoDBService>();
-builder.Services.AddSingleton<JWTservice>();
-builder.Services.AddSingleton<UserService>();
-builder.Services.AddSingleton<PetService>();
-builder.Services.AddSingleton<TaskService>();
-builder.Services.AddSingleton<SeedService>();
-builder.Services.AddSingleton<EmoteSeed>();
-builder.Services.AddSingleton<LevelSeed>();
-builder.Services.AddSingleton<GitHubService>();
+builder.Services.AddScoped<JWTservice>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<PetService>();
+builder.Services.AddScoped<TaskService>();
+builder.Services.AddScoped<SeedService>();
+builder.Services.AddScoped<EmoteSeed>();
+builder.Services.AddScoped<LevelSeed>();
+builder.Services.AddHttpClient<GitHubService>(client =>
+{
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("HatchMate/1.0");
+});
 builder.Services.AddAuthorization();
 
 var app = builder.Build();
@@ -60,12 +74,14 @@ using (var scope = app.Services.CreateScope())
     await obj2.LevelAsync();
     await obj.EmoteSeedAsync();
 }
+app.UseExceptionHandler();
 app.UseOpenApi();
 app.UseSwaggerUi();
 
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapHealthChecks("/health");
 app.MapControllers();
 
 app.Run();

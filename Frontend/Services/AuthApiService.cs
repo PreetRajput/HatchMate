@@ -1,10 +1,8 @@
-using CommunityToolkit.Maui.Views;
 using MauiApp1.BaseClass;
 using MauiApp1.Interfaces;
 using models.Dtos.GitHubDtos;
 using models.Dtos.UserDtos;
 using System;
-using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -16,17 +14,17 @@ namespace MauiApp1.Services
     {
         private readonly HttpClient _httpClient;
         private IPopupService _popUp;
-        public AuthApiService()
+        public AuthApiService(HttpClient httpClient)
         {
-            _httpClient = new HttpClient { BaseAddress = new Uri("http://10.24.155.226:5000/") };
+            _httpClient = httpClient;
             _popUp = AppService.GetService<IPopupService>();
         }
 
-        public async Task<UserAuthResponseDto?> GetTokenAsync(UserEmailDto user)
+        public async Task<UserAuthResponseDto?> GetTokenAsync(GitHubCodeDto code)
         {
             try
             {
-                var response = await _httpClient.PostAsJsonAsync("api/auth/github-login", user);
+                var response = await _httpClient.PostAsJsonAsync("api/auth/github-login", code);
                 var content = await response.Content.ReadFromJsonAsync<UserAuthResponseDto>();
                 if (!response.IsSuccessStatusCode)
                 {
@@ -34,25 +32,6 @@ namespace MauiApp1.Services
                     return null;
                 }
 
-                return content;
-            }
-            catch (Exception ex)
-            {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
-                return null;
-            }
-        }
-    public async Task<UserInfoDto?> PostCode(GitHubCodeDto code)
-        {
-            try
-            {
-                var response = await _httpClient.PostAsJsonAsync("api/auth/githubCollect", code);
-                if (!response.IsSuccessStatusCode)
-                {
-                    Debug.WriteLine($"[AuthApiService] GetTokenAsync postcode one failed: {(int)response.StatusCode}");
-                    return null;
-                }
-                var content = await response.Content.ReadFromJsonAsync<UserInfoDto>();
                 return content;
             }
             catch (Exception ex)
