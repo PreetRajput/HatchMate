@@ -2,9 +2,19 @@
 
 ## Audit status
 
-The Phase 1 audit introduced no new visual assets and downloaded nothing into
-the application. Existing images, fonts, SVGs, and animations under
-`Frontend/Resources/` have not yet been individually provenance-checked.
+The UI overhaul adds two original, repository-authored SVG illustrations. They
+were drawn as simple vector shapes for HatchMate and do not require third-party
+attribution:
+
+| Asset | Path | Provenance | License note |
+| --- | --- | --- | --- |
+| HatchMate spark | `Frontend/Resources/Images/brand/hatchmate-spark.svg` | Original HatchMate artwork | Use and modify with this repository |
+| Goal garden | `Frontend/Resources/Images/brand/goal-garden.svg` | Original HatchMate artwork | Use and modify with this repository |
+
+No external image was downloaded or bundled. A browser reference search was
+blocked by Google's automated-traffic challenge, so the redesign uses original
+artwork and the existing pet animation assets instead of importing an asset of
+uncertain provenance.
 
 Before adding or redistributing an asset, record:
 

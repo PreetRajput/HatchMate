@@ -5,6 +5,7 @@ using MauiApp1.Interfaces;
 using models.Dtos.UserDtos;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -37,7 +38,8 @@ namespace MauiApp1.viewModel
             }
             catch (Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Signup] Unable to continue onboarding: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t save that name. Please try again.", "Couldn’t continue");
             }
         }
     }

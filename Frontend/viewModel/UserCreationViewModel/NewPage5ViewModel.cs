@@ -4,6 +4,7 @@ using MauiApp1.BaseClass;
 using MauiApp1.Interfaces;
 using MauiApp1.Services;
 using models.Dtos.UserDtos;
+using System.Diagnostics;
 
 
 namespace MauiApp1.viewModel
@@ -114,12 +115,13 @@ namespace MauiApp1.viewModel
                 await _apiService.PostUserAsync(_userDetails);
                 await _apiService.PostPetAsync(_userDetails);
                 await _apiService.PostTaskAsync(_userDetails);
-                await _popUp.OpenUserAddedPopUp("UserAdded", "Completion");
+                await _popUp.OpenUserAddedPopUp("Your companion is ready. Let’s grow together.", "You’re all set");
                 Application.Current.MainPage = new AppShell();
             }
             catch (Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Onboarding] Unable to create user: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t finish setting up your companion. Please try again.", "Couldn’t finish setup");
             }
         }
     }

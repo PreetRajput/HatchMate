@@ -2,173 +2,110 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.Pet"
-             BackgroundColor="#F6F4FF">
-    <Grid RowDefinitions="Auto,*" RowSpacing="0">
-
-        <Border Grid.Row="0"
-                StrokeThickness="0"
-                BackgroundColor="#6B5BFF"
-                Padding="24,50,24,26">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="0,0,28,28" />
-            </Border.StrokeShape>
-
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <VerticalStackLayout Grid.Column="0" Spacing="4">
-                    <Label Text="{Binding PetName}"
-                           TextColor="White"
-                           FontSize="26"
-                           FontAttributes="Bold"/>
-                    <Label Text="Your cheerful companion is waiting for you."
-                           TextColor="White"
-                           Opacity="0.9"
-                           FontSize="13"/>
-                </VerticalStackLayout>
-
-                <Border Grid.Column="1"
-                        StrokeThickness="0"
-                        BackgroundColor="#FFF2D8"
-                        Padding="14,8"
-                        VerticalOptions="Center">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="16"/>
-                    </Border.StrokeShape>
-                    <VerticalStackLayout Spacing="2">
-                        <Label Text="🌱"
-                               FontSize="18"
-                               HorizontalOptions="Center"/>
-                        <Label Text="{Binding PetLevel, StringFormat='Lv. {0}'}"
-                               TextColor="#6B5BFF"
-                               FontAttributes="Bold"
-                               FontSize="13"/>
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
-        </Border>
-
-        <Grid Grid.Row="1"
-              RowDefinitions="*,Auto"
-              Padding="20,24,20,20">
-
-            <Border Grid.Row="0"
-                    StrokeThickness="0"
-                    BackgroundColor="White"
-                    Padding="14">
+             BackgroundColor="{StaticResource Canvas}"
+             Shell.NavBarIsVisible="False">
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+            <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0" Padding="22,54,22,24">
                 <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="26"/>
+                    <RoundRectangle CornerRadius="0,0,30,30" />
                 </Border.StrokeShape>
-                <Border.Shadow>
-                    <Shadow Brush="Black" Opacity="0.10" Radius="16" Offset="0,6"/>
-                </Border.Shadow>
-
-                <Grid ColumnDefinitions="Auto,*,Auto"
-                      RowDefinitions="Auto,*,Auto"
-                      ColumnSpacing="16"
-                      RowSpacing="16">
-
-                    <Border Grid.Row="0" Grid.Column="0"
-                            StrokeThickness="0"
-                            BackgroundColor="#F4F0FF"
-                            WidthRequest="66"
-                            HeightRequest="66"
-                            Padding="8"
-                            HorizontalOptions="Start"
-                            VerticalOptions="Start">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Spacing="5" VerticalOptions="Center">
+                        <Label Text="YOUR LITTLE SIDEKICK" TextColor="{StaticResource SecondaryDarkText}"
+                               FontFamily="OpenSansSemibold" FontSize="11" CharacterSpacing="1.1" />
+                        <Label Text="{Binding PetName}" TextColor="{StaticResource White}"
+                               FontFamily="OpenSansSemibold" FontSize="29" />
+                        <Label Text="A tiny cheerleader for the things that matter."
+                               TextColor="{StaticResource White}" Opacity="0.82" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Border Grid.Column="1" WidthRequest="68" HeightRequest="68" Padding="8"
+                            BackgroundColor="{StaticResource Butter}" StrokeThickness="0" VerticalOptions="Center">
                         <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="20"/>
+                            <RoundRectangle CornerRadius="22" />
                         </Border.StrokeShape>
-                        <ImageButton Source="{Binding EmoteOne.Image}"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding PlayAnimationCommand}"
-                                     CommandParameter="{Binding EmoteOne}"
-                                     Aspect="AspectFit"/>
-                    </Border>
-
-                    <Border Grid.Row="0" Grid.Column="2"
-                            StrokeThickness="0"
-                            BackgroundColor="#FFF7E8"
-                            WidthRequest="66"
-                            HeightRequest="66"
-                            Padding="8"
-                            HorizontalOptions="End"
-                            VerticalOptions="Start">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="20"/>
-                        </Border.StrokeShape>
-                        <ImageButton Source="{Binding EmoteTwo.Image}"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding PlayAnimationCommand}"
-                                     CommandParameter="{Binding EmoteTwo}"
-                                     Aspect="AspectFit"/>
-                    </Border>
-
-                    <Border Grid.Row="1" Grid.Column="1"
-                            StrokeThickness="0"
-                            BackgroundColor="#F9F7FF"
-                            Padding="10"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="24"/>
-                        </Border.StrokeShape>
-                        <Image x:Name="myPet"
-                               Source="{Binding PetImage}"
-                               Aspect="AspectFit"
-                               WidthRequest="200"
-                               HeightRequest="200"/>
-                    </Border>
-
-                    <Border Grid.Row="2" Grid.Column="0"
-                            StrokeThickness="0"
-                            BackgroundColor="#E9FFF4"
-                            WidthRequest="66"
-                            HeightRequest="66"
-                            Padding="8"
-                            HorizontalOptions="Start"
-                            VerticalOptions="End">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="20"/>
-                        </Border.StrokeShape>
-                        <ImageButton Source="{Binding EmoteThree.Image}"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding PlayAnimationCommand}"
-                                     CommandParameter="{Binding EmoteThree}"
-                                     Aspect="AspectFit"/>
-                    </Border>
-
-                    <Border Grid.Row="2" Grid.Column="2"
-                            StrokeThickness="0"
-                            BackgroundColor="#FFF1EC"
-                            WidthRequest="66"
-                            HeightRequest="66"
-                            Padding="8"
-                            HorizontalOptions="End"
-                            VerticalOptions="End">
-                        <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="20"/>
-                        </Border.StrokeShape>
-                        <ImageButton Source="{Binding EmoteFour.Image}"
-                                     BackgroundColor="Transparent"
-                                     Command="{Binding PlayAnimationCommand}"
-                                     CommandParameter="{Binding EmoteFour}"
-                                     Aspect="AspectFit"/>
+                        <VerticalStackLayout Spacing="0" HorizontalOptions="Center" VerticalOptions="Center">
+                            <Label Text="✦" FontSize="20" TextColor="{StaticResource Warning}" HorizontalOptions="Center" />
+                            <Label Text="{Binding PetLevel, StringFormat='Lv. {0}'}" FontFamily="OpenSansSemibold"
+                                   FontSize="11" TextColor="{StaticResource PrimaryDark}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
                     </Border>
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1"
-                    Margin="0,16,0,0"
-                    StrokeThickness="0"
-                    BackgroundColor="#FFFFFF"
-                    Padding="14,12">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="16"/>
-                </Border.StrokeShape>
-                <Label Text="Tap an emote to cheer up your companion and keep the momentum going."
-                       FontSize="13"
-                       TextColor="#6F6A84"
-                       HorizontalOptions="Center"/>
-            </Border>
-        </Grid>
-    </Grid>
+            <VerticalStackLayout Padding="18,18,18,24" Spacing="14">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Border Grid.Column="0" Padding="12,10" BackgroundColor="{StaticResource Surface}" StrokeThickness="0">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="ENERGY" Style="{StaticResource Eyebrow}" FontSize="9" />
+                            <Label Text="Bright" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Padding="12,10" BackgroundColor="{StaticResource Mint}" StrokeThickness="0">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="MOOD" Style="{StaticResource Eyebrow}" FontSize="9" TextColor="{StaticResource Success}" />
+                            <Label Text="Happy" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Padding="12,10" BackgroundColor="{StaticResource Peach}" StrokeThickness="0">
+                        <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="BOND" Style="{StaticResource Eyebrow}" FontSize="9" TextColor="{StaticResource Tertiary}" />
+                            <Label Text="Growing" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Ink}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+
+                <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="14">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="26" /></Border.StrokeShape>
+                    <Border.Shadow><Shadow Brush="Black" Opacity="0.08" Radius="16" Offset="0,5" /></Border.Shadow>
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,*,Auto" ColumnSpacing="14" RowSpacing="14">
+                        <Border Grid.Row="0" Grid.Column="0" WidthRequest="62" HeightRequest="62" Padding="8"
+                                BackgroundColor="{StaticResource Lilac}" StrokeThickness="0">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="19" /></Border.StrokeShape>
+                            <ImageButton Source="{Binding EmoteOne.Image}" BackgroundColor="Transparent"
+                                         Command="{Binding PlayAnimationCommand}" CommandParameter="{Binding EmoteOne}" Aspect="AspectFit" />
+                        </Border>
+                        <Border Grid.Row="0" Grid.Column="2" WidthRequest="62" HeightRequest="62" Padding="8"
+                                BackgroundColor="{StaticResource Butter}" StrokeThickness="0">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="19" /></Border.StrokeShape>
+                            <ImageButton Source="{Binding EmoteTwo.Image}" BackgroundColor="Transparent"
+                                         Command="{Binding PlayAnimationCommand}" CommandParameter="{Binding EmoteTwo}" Aspect="AspectFit" />
+                        </Border>
+                        <Border Grid.Row="1" Grid.Column="1" Padding="8" BackgroundColor="{StaticResource SurfaceSoft}"
+                                HorizontalOptions="Center" VerticalOptions="Center">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
+                            <Image x:Name="myPet" Source="{Binding PetImage}" Aspect="AspectFit" WidthRequest="190" HeightRequest="190" />
+                        </Border>
+                        <Border Grid.Row="2" Grid.Column="0" WidthRequest="62" HeightRequest="62" Padding="8"
+                                BackgroundColor="{StaticResource Mint}" StrokeThickness="0">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="19" /></Border.StrokeShape>
+                            <ImageButton Source="{Binding EmoteThree.Image}" BackgroundColor="Transparent"
+                                         Command="{Binding PlayAnimationCommand}" CommandParameter="{Binding EmoteThree}" Aspect="AspectFit" />
+                        </Border>
+                        <Border Grid.Row="2" Grid.Column="2" WidthRequest="62" HeightRequest="62" Padding="8"
+                                BackgroundColor="{StaticResource Peach}" StrokeThickness="0">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="19" /></Border.StrokeShape>
+                            <ImageButton Source="{Binding EmoteFour.Image}" BackgroundColor="Transparent"
+                                         Command="{Binding PlayAnimationCommand}" CommandParameter="{Binding EmoteFour}" Aspect="AspectFit" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="16,14">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="18" /></Border.StrokeShape>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Label Text="☀" FontSize="22" TextColor="{StaticResource Warning}" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="Give them a little attention" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Ink}" />
+                            <Label Text="Tap an emote to keep the good energy going."
+                                   Style="{StaticResource BodyCopy}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

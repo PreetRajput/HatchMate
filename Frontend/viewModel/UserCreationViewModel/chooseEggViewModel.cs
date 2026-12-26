@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MauiApp1.BaseClass;
 using MauiApp1.Interfaces;
 using models.Dtos.UserDtos;
+using System.Diagnostics;
 
 namespace MauiApp1.viewModel
 {
@@ -28,7 +29,8 @@ namespace MauiApp1.viewModel
             }
             catch (Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Onboarding] Unable to save egg choice: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t save that choice. Please try again.", "Couldn’t continue");
             }
         }
     }

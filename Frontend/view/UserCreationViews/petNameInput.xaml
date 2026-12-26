@@ -1,41 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="MauiApp1.petNameInput"
-             BackgroundColor="#FFF8E7">
+             BackgroundColor="{StaticResource Canvas}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="22,48,22,24">
+        <Grid ColumnDefinitions="Auto,*">
+            <Border WidthRequest="42" HeightRequest="42" Padding="0" BackgroundColor="{StaticResource Peach}" StrokeThickness="0">
+                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                <Label Text="4" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Tertiary}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" Margin="13,0,0,0" Spacing="1" VerticalOptions="Center">
+                <Label Text="ONE LAST DETAIL" Style="{StaticResource Eyebrow}" FontSize="10" />
+                <Label Text="Give them a name" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Ink}" />
+            </VerticalStackLayout>
+        </Grid>
 
-    <VerticalStackLayout Padding="30" Spacing="20"  VerticalOptions="Center">
+        <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="20">
+            <Image Source="egg1.png" HeightRequest="210" WidthRequest="210" Aspect="AspectFit"
+                   Rotation="{Binding Rotate}" TranslationX="{Binding Translate}" x:Name="eggUnhatched" />
+            <VerticalStackLayout Spacing="7">
+                <Label Text="What should we call your new friend?" Style="{StaticResource PageTitle}" FontSize="29" />
+                <Label Text="A name makes every little check-in feel more personal."
+                       Style="{StaticResource PageSubtitle}" />
+            </VerticalStackLayout>
+            <Border Style="{StaticResource InputCard}">
+                <Entry Placeholder="Your pet's name" Text="{Binding PetName}"
+                       PlaceholderColor="{StaticResource Muted}" TextColor="{StaticResource Ink}"
+                       FontSize="17" ReturnType="Done" />
+            </Border>
+            <Button Text="Hatch my companion" Style="{StaticResource PrimaryButton}"
+                    Command="{Binding hatchEggCommand}" />
+        </VerticalStackLayout>
 
-        <!-- Spacer to push content to middle -->
-
-            <!-- Egg image in center -->
-            <Image Source="egg1.png"
-                   HeightRequest="200"
-                   WidthRequest="200"
-                   HorizontalOptions="Center"
-                   Rotation="{Binding Rotate}"
-                   TranslationX="{Binding Translate}"
-                   x:Name="eggUnhatched"/>
-
-            <!-- Entry to write pet name -->
-            <Entry Placeholder="Enter your pet's name"
-                   TextColor="#4A148C"
-                   BackgroundColor="#F3E5F5"
-                   FontSize="18"
-                   HorizontalTextAlignment="Center"
-                   HeightRequest="50"
-                   Margin="0,10"
-                   Text="{Binding PetName}"/>
-
-        <!-- Hatch button at the bottom -->
-        <Button Text="Hatch"
-                BackgroundColor="#4A148C"
-                TextColor="White"
-                FontSize="20"
-                CornerRadius="25"
-                HeightRequest="60"
-                Command="{Binding hatchEggCommand}"
-               />
-
-    </VerticalStackLayout>
-
+        <Label Grid.Row="2" Text="THE BEST PART IS ABOUT TO BEGIN" Style="{StaticResource Eyebrow}"
+               HorizontalOptions="Center" />
+    </Grid>
 </ContentPage>

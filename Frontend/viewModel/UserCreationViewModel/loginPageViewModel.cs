@@ -58,7 +58,7 @@ namespace MauiApp1.viewModel
                 
                 if (config == null)
                 {
-                    await Application.Current.MainPage.DisplayAlert("Error", "Failed to load authentication configuration.", "OK");
+                    await _popUp.OpenUserAddedPopUp("We couldn’t load the sign-in configuration. Make sure the API is running and try again.", "Sign-in unavailable");
                     return;
                 }
 
@@ -92,7 +92,7 @@ namespace MauiApp1.viewModel
                     }
                     else
                     {
-                        await Application.Current.MainPage.DisplayAlert("Error", "Backend did not return an auth token. See logs for details.", "OK");
+                        await _popUp.OpenUserAddedPopUp("The server did not return a valid sign-in token. Please try again.", "Sign-in failed");
                         canClick = true;
                         LoginBtnText = "Login";
                         return;
@@ -101,15 +101,15 @@ namespace MauiApp1.viewModel
             }
             catch (TaskCanceledException ex)
             {
-                // User cancelled authentication
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Login] Authentication cancelled: {ex}");
+                await _popUp.OpenUserAddedPopUp("No worries — you can try again whenever you’re ready.", "Sign-in cancelled");
                 canClick = true;
                 LoginBtnText = "Login";
             }
             catch (Exception ex)
             {
-                await Application.Current.MainPage.DisplayAlert("Error", $"Authentication failed: {ex.Message}", "OK");
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Login] Authentication failed: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t connect to sign you in. Check your network and try again.", "Sign-in failed");
                 canClick = true;
                 LoginBtnText = "Login";
             }

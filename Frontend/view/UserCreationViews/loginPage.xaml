@@ -1,34 +1,56 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:skia="clr-namespace:SkiaSharp.Extended.UI.Controls;assembly=SkiaSharp.Extended.UI"
              x:Class="MauiApp1.loginPage"
-             BackgroundColor="#1b1b2f"
-             >
-    <Grid Padding="30">
-        <VerticalStackLayout Spacing="25" VerticalOptions="Center" HorizontalOptions="Center">
+             BackgroundColor="{StaticResource Canvas}"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="Auto,*,Auto" Padding="22,46,22,24">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border WidthRequest="42" HeightRequest="42" Padding="0" BackgroundColor="{StaticResource Lilac}" StrokeThickness="0">
+                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
+                <Label Text="✦" FontSize="21" TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Label Grid.Column="1" Text="HATCHMATE" FontFamily="OpenSansSemibold" FontSize="13"
+                   CharacterSpacing="1.8" TextColor="{StaticResource Ink}" VerticalOptions="Center" Margin="12,0,0,0" />
+            <Label Grid.Column="2" Text="BETA" FontFamily="OpenSansSemibold" FontSize="10"
+                   TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+        </Grid>
 
-            <Label Text="Welcome Back"
-                   FontSize="32"
-                   FontAttributes="Bold"
-                   TextColor="#f0f4f8"
-                   HorizontalOptions="Center" 
-                   />
+        <ScrollView Grid.Row="1" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="22" VerticalOptions="Center" Padding="0,28,0,20">
+                <Image Source="brand/hatchmate_spark.svg" HeightRequest="205" Aspect="AspectFit" />
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Make progress feel alive." Style="{StaticResource PageTitle}"
+                           FontSize="34" HorizontalTextAlignment="Center" />
+                    <Label Text="Your goals, a tiny companion, and a little more joy in the everyday."
+                           Style="{StaticResource PageSubtitle}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="18,15">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="19" /></Border.StrokeShape>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Label Text="✦" FontSize="22" TextColor="{StaticResource Warning}" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="A softer way to stay on track" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource Ink}" />
+                            <Label Text="Sign in to grow your pet and your momentum."
+                                   Style="{StaticResource BodyCopy}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Button Text="{Binding LoginBtnText}"
+                        Command="{Binding loginClickedCommand}"
+                        IsEnabled="{Binding canClick}"
+                        Style="{StaticResource PrimaryButton}"
+                        HeightRequest="58" />
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="7">
+                    <ActivityIndicator IsRunning="{Binding canClick, Converter={StaticResource InverseBoolConverter}}"
+                                       IsVisible="{Binding canClick, Converter={StaticResource InverseBoolConverter}}"
+                                       Color="{StaticResource Primary}" WidthRequest="18" HeightRequest="18" />
+                    <Label Text="Secure sign-in with GitHub" FontSize="12" TextColor="{StaticResource Muted}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
 
-            
-
-            <Button Text="{Binding LoginBtnText}"
-                    BackgroundColor="#4e73df"
-                    TextColor="White"
-                    FontAttributes="Bold"
-                    CornerRadius="12"
-                    HeightRequest="50"
-                    VerticalOptions="Center"
-                    Command="{Binding loginClickedCommand}"
-                    />
-
-           
-
-        </VerticalStackLayout>
+        <Label Grid.Row="2" Text="Small wins add up." FontSize="12" TextColor="{StaticResource Muted}"
+               HorizontalOptions="Center" />
     </Grid>
 </ContentPage>

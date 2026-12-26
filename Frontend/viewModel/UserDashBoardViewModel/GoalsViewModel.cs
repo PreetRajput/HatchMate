@@ -111,7 +111,8 @@ namespace MauiApp1.viewModel
             }
             catch(Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Goals] Unable to load goals: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t load your goals. Check your connection and try again.", "Goals unavailable");
             }
         }
 
@@ -148,7 +149,8 @@ namespace MauiApp1.viewModel
             }
             catch(Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Goals] Unable to delete goal: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t delete that goal. Please try again.", "Goal not deleted");
             }
         }
 
@@ -194,7 +196,8 @@ namespace MauiApp1.viewModel
             }
             catch (Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Goals] Unable to update goals: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t update your goals. Please try again.", "Goals not updated");
             }
         }
 
@@ -274,7 +277,8 @@ namespace MauiApp1.viewModel
             }
             catch(Exception ex)
             {
-                await _popUp.OpenUserAddedPopUp("Unhandled Exception", ex.ToString());
+                Debug.WriteLine($"[Goals] Unable to filter goals: {ex}");
+                await _popUp.OpenUserAddedPopUp("We couldn’t refresh your goals. Check your connection and try again.", "Goals unavailable");
             }
         }
         [RelayCommand]
