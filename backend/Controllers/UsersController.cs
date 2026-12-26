@@ -19,6 +19,8 @@ public sealed class UsersController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Create(
         [FromBody] UserAppRelatedInfoDto dto,
         CancellationToken cancellationToken)
