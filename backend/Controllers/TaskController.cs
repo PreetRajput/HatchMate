@@ -49,6 +49,9 @@ namespace WebApplication1.Controllers
         }
         [HttpDelete("{id}")]
         [Authorize]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> DeleteTaskFromDB(Guid id)
         {
             var userIdValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

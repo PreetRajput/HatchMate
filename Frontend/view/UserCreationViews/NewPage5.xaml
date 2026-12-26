@@ -12,7 +12,7 @@
         <Border Grid.Row="1" Margin="0,24,0,24" Padding="12" BackgroundColor="{StaticResource SurfaceSoft}" StrokeThickness="0">
             <Border.StrokeShape><RoundRectangle CornerRadius="32" /></Border.StrokeShape>
             <Grid>
-                <Image Source="brand/hatchmate-spark.svg" Opacity="0.26" Aspect="AspectFit" />
+                <Image Source="brand/hatchmate_spark.svg" Opacity="0.26" Aspect="AspectFit" />
                 <Image Source="{Binding Source}" HeightRequest="230" WidthRequest="230" VerticalOptions="Center"
                        HorizontalOptions="Center" Rotation="{Binding Rotate}" Opacity="{Binding OpacityMeter}" Scale="{Binding Scaling}" />
             </Grid>
