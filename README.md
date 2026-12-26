@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="Frontend/Resources/Images/brand/hatchmate-spark.svg" width="230" alt="HatchMate egg mascot artwork" />
+  <img src="Frontend/Resources/Images/brand/hatchmate_spark.svg" width="230" alt="HatchMate egg mascot artwork" />
   <h1>HatchMate</h1>
   <p><strong>Make progress feel alive.</strong></p>
   <p>A gamified productivity companion where completed goals help a tiny pet grow, react, and keep you moving.</p>
@@ -56,7 +56,7 @@ actual visual library bundled with the app.
 
 | HatchMate spark | Goal garden |
 | --- | --- |
-| <img src="Frontend/Resources/Images/brand/hatchmate-spark.svg" width="230" alt="HatchMate spark illustration" /> | <img src="Frontend/Resources/Images/brand/goal-garden.svg" width="300" alt="Goal garden illustration" /> |
+| <img src="Frontend/Resources/Images/brand/hatchmate_spark.svg" width="230" alt="HatchMate spark illustration" /> | <img src="Frontend/Resources/Images/brand/goal_garden.svg" width="300" alt="Goal garden illustration" /> |
 | Login, hatching, and brand moments | Goals dashboard header illustration |
 
 ### Eggs and hatching
