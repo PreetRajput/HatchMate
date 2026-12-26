@@ -18,7 +18,7 @@
 
         <ScrollView Grid.Row="1" VerticalOptions="Center">
             <VerticalStackLayout Spacing="22" VerticalOptions="Center" Padding="0,28,0,20">
-                <Image Source="brand/hatchmate-spark.svg" HeightRequest="205" Aspect="AspectFit" />
+                <Image Source="brand/hatchmate_spark.svg" HeightRequest="205" Aspect="AspectFit" />
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Make progress feel alive." Style="{StaticResource PageTitle}"
                            FontSize="34" HorizontalTextAlignment="Center" />
