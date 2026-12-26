@@ -9,7 +9,10 @@ using WebApplication1.services;
 var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
-builder.WebHost.UseUrls(builder.Configuration["ASPNETCORE_URLS"] ?? "http://0.0.0.0:5000");
+// Bind to all interfaces by default so Android emulators and devices can reach
+// the host. Use HatchMate:BindUrl for an explicit deployment binding; do not
+// inherit a localhost-only launch profile into the mobile app's API path.
+builder.WebHost.UseUrls(builder.Configuration["HatchMate:BindUrl"] ?? "http://0.0.0.0:5000");
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddProblemDetails();
