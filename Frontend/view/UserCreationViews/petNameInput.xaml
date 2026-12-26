@@ -1,39 +1,39 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp1.petNameInput"
-             BackgroundColor="{StaticResource Canvas}"
-             Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto,*,Auto" Padding="22,48,22,24">
-        <Grid ColumnDefinitions="Auto,*">
-            <Border WidthRequest="42" HeightRequest="42" Padding="0" BackgroundColor="{StaticResource Peach}" StrokeThickness="0">
-                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
-                <Label Text="4" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Tertiary}" HorizontalOptions="Center" VerticalOptions="Center" />
-            </Border>
-            <VerticalStackLayout Grid.Column="1" Margin="13,0,0,0" Spacing="1" VerticalOptions="Center">
-                <Label Text="ONE LAST DETAIL" Style="{StaticResource Eyebrow}" FontSize="10" />
-                <Label Text="Give them a name" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Ink}" />
+             xmlns:local="clr-namespace:MauiApp1"
+             xmlns:vm="clr-namespace:MauiApp1.viewModel"
+             x:Class="MauiApp1.petNameInput" x:DataType="vm:petNameInputViewModel">
+    <Grid Style="{StaticResource PageGrid}" RowDefinitions="Auto,*,Auto">
+        <local:StepHeader Step="4" />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="8" VerticalOptions="Center" Padding="0,12">
+                <Grid HorizontalOptions="Center" Margin="0,0,0,8">
+                    <Border x:Name="Artwork" Style="{StaticResource Card}" Padding="12" Margin="0,0,8,10">
+                        <Border Padding="0">
+                            <Image Source="{Binding Egg}" WidthRequest="152" HeightRequest="152" />
+                        </Border>
+                    </Border>
+                    <Border Style="{StaticResource Badge}" BackgroundColor="{StaticResource Butter}"
+                            HorizontalOptions="End" VerticalOptions="End">
+                        <Label Text="Ready to hatch!" Style="{StaticResource Caption}" TextColor="{StaticResource Honey}" />
+                    </Border>
+                </Grid>
+                <Label Text="Give them a name" Style="{StaticResource Title}" HorizontalTextAlignment="Center" />
+                <Label Text="They’re listening closely from inside the shell." HorizontalTextAlignment="Center" />
+                <Border Style="{StaticResource Card}" Margin="0,6,0,0">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Companion name" Style="{StaticResource Caption}" />
+                        <Border Style="{StaticResource Field}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <Image Source="sparkles.png" WidthRequest="20" />
+                                <Entry Grid.Column="1" Text="{Binding PetName}" Placeholder="Companion name" MaxLength="50"
+                                       ReturnCommand="{Binding HatchCommand}" />
+                            </Grid>
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
             </VerticalStackLayout>
-        </Grid>
-
-        <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="20">
-            <Image Source="egg1.png" HeightRequest="210" WidthRequest="210" Aspect="AspectFit"
-                   Rotation="{Binding Rotate}" TranslationX="{Binding Translate}" x:Name="eggUnhatched" />
-            <VerticalStackLayout Spacing="7">
-                <Label Text="What should we call your new friend?" Style="{StaticResource PageTitle}" FontSize="29" />
-                <Label Text="A name makes every little check-in feel more personal."
-                       Style="{StaticResource PageSubtitle}" />
-            </VerticalStackLayout>
-            <Border Style="{StaticResource InputCard}">
-                <Entry Placeholder="Your pet's name" Text="{Binding PetName}"
-                       PlaceholderColor="{StaticResource Muted}" TextColor="{StaticResource Ink}"
-                       FontSize="17" ReturnType="Done" />
-            </Border>
-            <Button Text="Hatch my companion" Style="{StaticResource PrimaryButton}"
-                    Command="{Binding hatchEggCommand}" />
-        </VerticalStackLayout>
-
-        <Label Grid.Row="2" Text="THE BEST PART IS ABOUT TO BEGIN" Style="{StaticResource Eyebrow}"
-               HorizontalOptions="Center" />
+        </ScrollView>
+        <Button Grid.Row="2" Text="Hatch my companion" ImageSource="celebrate.png" Command="{Binding HatchCommand}" />
     </Grid>
 </ContentPage>

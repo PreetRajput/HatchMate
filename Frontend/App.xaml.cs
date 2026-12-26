@@ -1,35 +1,46 @@
-﻿ using MauiApp1.Services;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Maui.Controls;
-using System.Diagnostics;
+using MauiApp1.Services;
+using Microsoft.Extensions.Logging;
 
-namespace MauiApp1
+namespace MauiApp1;
+
+public partial class App : Application
 {
-    public partial class App : Application
-    {
-        public IServiceProvider Services { get; set; }
-        public  ApiService _apiService {  get; set; }
-        public App(IServiceProvider services, ApiService apiService)
-        {
-            Services = services;
-            _apiService = apiService;
-            InitializeComponent();
-            MainPage = new ContentPage(); // temporary blank page
-            _ = InitializeEverything();
-        }
+    private readonly ApiService api;
+    private readonly ILogger<App> logger;
+    public IServiceProvider Services { get; }
 
-        async Task InitializeEverything()
+    public App(IServiceProvider services, ApiService api, ILogger<App> logger)
+    {
+        Services = services;
+        this.api = api;
+        this.logger = logger;
+        InitializeComponent();
+        UserAppTheme = AppTheme.Light;
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var loading = new ContentPage
         {
-            bool ans = await _apiService.InitializeFromStorageAsync();
-            if (ans)
+            Content = new ActivityIndicator { IsRunning = true, VerticalOptions = LayoutOptions.Center }
+        };
+        var window = new Window(loading);
+        loading.Loaded += OnLoaded;
+        return window;
+
+        async void OnLoaded(object? sender, EventArgs args)
+        {
+            loading.Loaded -= OnLoaded;
+            var signedIn = false;
+            try
             {
-                MainPage = new AppShell();
+                signedIn = await api.InitializeFromStorageAsync();
             }
-            else
+            catch (Exception error)
             {
-                var page = Services.GetRequiredService<loginPage>();
-                MainPage = new NavigationPage(page);
+                logger.LogWarning("Could not restore the sign-in session ({ErrorType})", error.GetType().Name);
             }
+            window.Page = signedIn ? new AppShell() : new NavigationPage(Services.GetRequiredService<loginPage>());
         }
     }
 }

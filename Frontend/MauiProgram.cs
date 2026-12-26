@@ -7,8 +7,6 @@ using Microsoft.Extensions.Logging;
 using models.Dtos.UserDtos;
 using SkiaSharp.Views.Maui.Controls.Hosting;
 using CommunityToolkit.Maui;
-using MauiApp1.BaseClass;
-using MauiApp1.PopUp.ViewModels;
 using MauiApp1.PopUp;
 using IPopupService = MauiApp1.Interfaces.IPopupService;
 
@@ -19,6 +17,11 @@ namespace MauiApp1
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+#if ANDROID
+            // The rounded field supplies its own outline.
+            Microsoft.Maui.Handlers.EntryHandler.Mapper.AppendToMapping("FieldOutline",
+                (handler, _) => handler.PlatformView.Background = null);
+#endif
             builder.UseMauiApp<App>().UseSkiaSharp().ConfigureFonts(fonts =>
             {
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -28,7 +31,8 @@ namespace MauiApp1
             }).UseMauiCommunityToolkit();
             builder.Services.AddSingleton<IPopupService, PopUpService>();
             builder.Services.AddSingleton<ApiService>();
-            builder.Services.AddSingleton<UserDetailsInfoDto>();
+            builder.Services.AddSingleton<CompanionSetup>();
+            builder.Services.AddSingleton<UserDetailsInfoDto>(services => services.GetRequiredService<CompanionSetup>());
             builder.Services.AddTransient<AuthHandler>();
 
             var apiBaseAddress = ApiEndpoint.GetBaseAddress();
@@ -58,10 +62,10 @@ namespace MauiApp1
             builder.Services.AddTransient<NewPage5ViewModel>();
             builder.Services.AddTransient<PetViewModel>();
             builder.Services.AddTransient<AppSettingsViewModel>();
-            builder.Services.AddTransient<CompletionPopUp_ViewModel>();
-            var App = builder.Build();
-            AppService.Setup(App.Services);
-            return App;
+#if DEBUG
+            builder.Logging.AddDebug();
+#endif
+            return builder.Build();
         }
     }
 }

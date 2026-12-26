@@ -1,79 +1,61 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp1.AppSettings"
-             BackgroundColor="{StaticResource Canvas}"
-             Shell.NavBarIsVisible="False">
-    <ScrollView>
-        <VerticalStackLayout Padding="22,54,22,28" Spacing="22">
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="YOUR SPACE" Style="{StaticResource Eyebrow}" />
-                    <Label Text="Settings" Style="{StaticResource PageTitle}" />
-                    <Label Text="A few simple controls for a calmer routine."
-                           Style="{StaticResource PageSubtitle}" />
+             xmlns:local="clr-namespace:MauiApp1"
+             xmlns:vm="clr-namespace:MauiApp1.viewModel"
+             x:Class="MauiApp1.AppSettings" x:DataType="vm:AppSettingsViewModel">
+    <Grid Style="{StaticResource PageGrid}" RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Spacing="16" Padding="0,0,0,16">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Settings" Style="{StaticResource Title}" />
+                    <Label Text="Account details and companion care notes." />
                 </VerticalStackLayout>
-                <Border Grid.Column="1" WidthRequest="58" HeightRequest="58" Padding="0"
-                        BackgroundColor="{StaticResource Lilac}" StrokeThickness="0" VerticalOptions="Center">
-                    <Border.StrokeShape><RoundRectangle CornerRadius="19" /></Border.StrokeShape>
-                    <Label Text="⚙" FontSize="26" TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-            </Grid>
-
-            <Border BackgroundColor="{StaticResource Primary}" StrokeThickness="0" Padding="18">
-                <Border.StrokeShape><RoundRectangle CornerRadius="24" /></Border.StrokeShape>
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                    <Border WidthRequest="48" HeightRequest="48" Padding="0" BackgroundColor="{StaticResource SecondaryDarkText}" StrokeThickness="0">
-                        <Border.StrokeShape><RoundRectangle CornerRadius="16" /></Border.StrokeShape>
-                        <Label Text="✦" FontSize="23" TextColor="{StaticResource White}" HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
-                    <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                        <Label Text="You are building momentum" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource White}" />
-                        <Label Text="One thoughtful day at a time." FontSize="12" TextColor="{StaticResource SecondaryDarkText}" />
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-
-            <VerticalStackLayout Spacing="10">
-                <Label Text="ACCOUNT" Style="{StaticResource Eyebrow}" Margin="4,0,0,0" />
-                <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="0">
-                    <Border.StrokeShape><RoundRectangle CornerRadius="20" /></Border.StrokeShape>
-                    <Border.Shadow><Shadow Brush="Black" Opacity="0.06" Radius="12" Offset="0,4" /></Border.Shadow>
-                    <Grid Padding="16,14">
-                        <Grid.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding logOutCommand}" />
-                        </Grid.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="13">
-                            <Border Grid.Column="0" WidthRequest="44" HeightRequest="44" Padding="0"
-                                    BackgroundColor="{StaticResource Peach}" StrokeThickness="0">
-                                <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
-                                <Label Text="↪" FontSize="22" FontFamily="OpenSansSemibold" TextColor="{StaticResource Tertiary}"
-                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="16">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <Border BackgroundColor="{StaticResource Lilac}" Padding="0" WidthRequest="48" HeightRequest="48"
+                                    StrokeShape="RoundRectangle 24">
+                                <Label Text="{Binding Initial}" Style="{StaticResource Heading}" TextColor="{StaticResource Primary}"
+                                       VerticalTextAlignment="Center" HorizontalTextAlignment="Center" />
                             </Border>
-                            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                                <Label Text="Log out" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Ink}" />
-                                <Label Text="Sign out of your HatchMate account" Style="{StaticResource BodyCopy}" FontSize="12" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Name}" Style="{StaticResource Caption}" FontSize="18" />
+                                <Label Text="Signed in with GitHub" />
                             </VerticalStackLayout>
-                            <Label Grid.Column="2" Text="›" FontSize="25" TextColor="{StaticResource Gray300}" VerticalOptions="Center" />
                         </Grid>
+                        <Button Text="Log out" ImageSource="logout.png" BackgroundColor="{StaticResource Peach}"
+                                TextColor="{StaticResource Rust}" Command="{Binding LogOutCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border BackgroundColor="{StaticResource Butter}" Padding="20">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Border Padding="10" HeightRequest="40" WidthRequest="40" VerticalOptions="Start">
+                            <Image Source="sparkles.png" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="5">
+                            <Label Text="Gentle progress counts" Style="{StaticResource Caption}" FontSize="16" TextColor="{StaticResource Honey}" />
+                            <Label Text="Missing a day never hurts your companion. Pick back up whenever you’re ready—they’re always glad to see you."
+                                   TextColor="{StaticResource Honey}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+                <Border BackgroundColor="{StaticResource Mint}" Padding="20">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <Border Padding="10" HeightRequest="40" WidthRequest="40" VerticalOptions="Start">
+                            <Image Source="paw.png" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="5">
+                            <Label Text="Pet-care note" Style="{StaticResource Caption}" FontSize="16" TextColor="{StaticResource Pine}" />
+                            <Label Text="Every new goal you finish adds energy and helps your companion grow. Daily energy and streaks follow UTC."
+                                   TextColor="{StaticResource Pine}" />
+                        </VerticalStackLayout>
                     </Grid>
                 </Border>
             </VerticalStackLayout>
-
-            <Border BackgroundColor="{StaticResource Butter}" StrokeThickness="0" Padding="18">
-                <Border.StrokeShape><RoundRectangle CornerRadius="20" /></Border.StrokeShape>
-                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                    <Label Text="☀" FontSize="23" TextColor="{StaticResource Warning}" VerticalOptions="Center" />
-                    <VerticalStackLayout Grid.Column="1" Spacing="3">
-                        <Label Text="Pet care note" FontFamily="OpenSansSemibold" FontSize="15" TextColor="{StaticResource Ink}" />
-                        <Label Text="A steady routine keeps your pet happy and your productivity rising."
-                               Style="{StaticResource BodyCopy}" FontSize="12" />
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-
-            <Label Text="HatchMate • grow through the little wins" HorizontalOptions="Center"
-                   FontSize="11" TextColor="{StaticResource Muted}" />
+        </ScrollView>
+        <VerticalStackLayout Grid.Row="1" Spacing="6">
+            <Label Text="{Binding Version}" Style="{StaticResource Meta}" TextColor="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+            <Label Text="Make progress feel alive." HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
-    </ScrollView>
+    </Grid>
 </ContentPage>

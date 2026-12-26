@@ -1,176 +1,138 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage x:Class="MauiApp1.Goals"
-             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:vm="clr-namespace:MauiApp1.viewModel"
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             BackgroundColor="{StaticResource Canvas}"
-             Shell.NavBarIsVisible="False">
-
-    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="0">
-        <Border Grid.Row="0"
-                BackgroundColor="{StaticResource SurfaceSoft}"
-                StrokeThickness="0"
-                Padding="22,54,22,22">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="0,0,30,30" />
-            </Border.StrokeShape>
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                <VerticalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="TODAY'S RHYTHM" Style="{StaticResource Eyebrow}" />
-                    <Label Text="Small steps. Big energy."
-                           Style="{StaticResource PageTitle}"
-                           FontSize="27" />
-                    <Label Text="Every checked-off goal gives your pet another reason to smile."
-                           Style="{StaticResource PageSubtitle}"
-                           MaxLines="2" />
-                </VerticalStackLayout>
-                <Image Grid.Column="1"
-                       Source="brand/goal_garden.svg"
-                       WidthRequest="112"
-                       HeightRequest="104"
-                       Aspect="AspectFit"
-                       VerticalOptions="Center" />
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="1"
-                Margin="18,-12,18,12"
-                Padding="16,13"
-                BackgroundColor="{StaticResource Surface}"
-                Stroke="Transparent"
-                StrokeThickness="0">
-            <Border.StrokeShape>
-                <RoundRectangle CornerRadius="20" />
-            </Border.StrokeShape>
-            <Border.Shadow>
-                <Shadow Brush="Black" Opacity="0.10" Radius="14" Offset="0,5" />
-            </Border.Shadow>
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                <Border WidthRequest="42" HeightRequest="42" Padding="0"
-                        BackgroundColor="{StaticResource Butter}" StrokeThickness="0">
-                    <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="14" />
-                    </Border.StrokeShape>
-                    <Label Text="✦" FontSize="22" TextColor="{StaticResource Warning}"
-                           HorizontalOptions="Center" VerticalOptions="Center" />
+             xmlns:local="clr-namespace:MauiApp1"
+             xmlns:vm="clr-namespace:MauiApp1.viewModel"
+             x:Class="MauiApp1.Goals" x:DataType="vm:GoalsViewModel">
+    <Grid RowDefinitions="*,Auto" Style="{StaticResource PageGrid}">
+        <ScrollView x:Name="GoalScroll">
+            <VerticalStackLayout Spacing="16" Padding="0,0,0,12"
+                                 IsEnabled="{Binding Busy, Converter={StaticResource InverseBoolConverter}}">
+                <Border Style="{StaticResource Badge}">
+                    <HorizontalStackLayout Spacing="6">
+                        <Image Source="sparkles.png" WidthRequest="16" />
+                        <Label Text="{Binding Companion}" Style="{StaticResource Caption}" TextColor="{StaticResource Primary}" />
+                    </HorizontalStackLayout>
                 </Border>
-                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                    <Label Text="Keep the streak warm" FontFamily="OpenSansSemibold"
-                           FontSize="14" TextColor="{StaticResource Ink}" />
-                    <Label Text="Your consistency is the real superpower."
-                           Style="{StaticResource BodyCopy}" FontSize="12" />
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Small steps. Big energy." Style="{StaticResource Title}" />
+                    <Label Text="{Binding Description}" />
                 </VerticalStackLayout>
-                <Picker Grid.Column="2"
-                        ItemsSource="{Binding Filters}"
-                        SelectedItem="{Binding SelectedFilter}"
-                        FontFamily="OpenSansSemibold"
-                        FontSize="12"
-                        TextColor="{StaticResource PrimaryDark}"
-                        BackgroundColor="{StaticResource Lilac}"
-                        WidthRequest="94"
-                        HorizontalTextAlignment="Center" />
-            </Grid>
-        </Border>
-
-        <Grid Grid.Row="2" Margin="18,0,18,0">
-            <CollectionView ItemsSource="{Binding BorderContext}"
-                            RemainingItemsThreshold="3"
-                            RemainingItemsThresholdReachedCommand="{Binding LoadMoreTasksCommand}"
-                            SelectionMode="None">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="14,12">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="18" />
-                            </Border.StrokeShape>
-                            <Border.Shadow>
-                                <Shadow Brush="Black" Opacity="0.055" Radius="9" Offset="0,3" />
-                            </Border.Shadow>
-                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                <Grid.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.markAsCompletedCommand}"
-                                                          CommandParameter="{Binding .}" />
-                                </Grid.GestureRecognizers>
-                                <Border Grid.Column="0" WidthRequest="30" HeightRequest="30" Padding="0"
-                                        Stroke="{StaticResource Primary}" StrokeThickness="2"
-                                        BackgroundColor="{Binding BgColor}" VerticalOptions="Center">
-                                    <Border.StrokeShape>
-                                        <RoundRectangle CornerRadius="15" />
-                                    </Border.StrokeShape>
-                                    <Label Text="✓" FontSize="16" FontFamily="OpenSansSemibold"
-                                           TextColor="{StaticResource White}" HorizontalOptions="Center"
-                                           VerticalOptions="Center" IsVisible="{Binding IsCompleted}" />
-                                </Border>
-                                <Entry Grid.Column="1"
-                                       Text="{Binding Goal}"
-                                       IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsEditing}"
-                                       FontFamily="OpenSansSemibold" FontSize="15"
-                                       TextColor="{StaticResource Ink}" VerticalOptions="Center" />
-                                <Label Grid.Column="1" Text="{Binding Goal}"
-                                       IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsEditing, Converter={StaticResource InverseBoolConverter}}"
-                                       FontFamily="OpenSansSemibold" FontSize="15"
-                                       TextColor="{StaticResource Ink}" VerticalOptions="Center" />
-                                <ImageButton Grid.Column="2" Source="cross.png"
-                                             Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.deleteTaskCommand}"
-                                             IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsEditing}"
-                                             CommandParameter="{Binding .}" BackgroundColor="Transparent"
-                                             HeightRequest="30" WidthRequest="30" />
-                                <Label Grid.Column="2" Text="›" FontSize="24" TextColor="{StaticResource Gray300}"
-                                       IsVisible="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.IsEditing, Converter={StaticResource InverseBoolConverter}}"
-                                       VerticalOptions="Center" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-
-            <CollectionView IsVisible="{Binding IsLoading}"
-                            ItemsSource="{Binding SkeletonItems}">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="10" />
-                </CollectionView.ItemsLayout>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <Border BackgroundColor="{StaticResource Surface}" Padding="16,14" StrokeThickness="0">
-                            <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="18" />
-                            </Border.StrokeShape>
-                            <Grid ColumnDefinitions="30,*" ColumnSpacing="12">
-                                <BoxView WidthRequest="28" HeightRequest="28" CornerRadius="14" BackgroundColor="{StaticResource Lilac}" />
-                                <VerticalStackLayout Grid.Column="1" Spacing="7" VerticalOptions="Center">
-                                    <BoxView HeightRequest="14" WidthRequest="180" CornerRadius="7" BackgroundColor="{StaticResource Lilac}" />
-                                    <BoxView HeightRequest="10" WidthRequest="112" CornerRadius="5" BackgroundColor="{StaticResource SurfaceSoft}" />
+                <ActivityIndicator IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" />
+                <Button Text="Try loading goals again" IsVisible="{Binding Failed}" Style="{StaticResource SoftAction}"
+                        Command="{Binding RefreshCommand}" />
+                <Border Style="{StaticResource Card}" Padding="16">
+                    <VerticalStackLayout Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                            <VerticalStackLayout>
+                                <Label Style="{StaticResource Caption}" Text="Your rhythm" TextColor="{StaticResource Muted}" />
+                                <Label Style="{StaticResource Heading}" Text="{Binding ProgressLabel}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" VerticalOptions="Center" Style="{StaticResource Badge}"
+                                    IsVisible="{Binding HasStreak}" BackgroundColor="{StaticResource Butter}">
+                                <Label Text="{Binding Streak}" Style="{StaticResource Caption}" FontSize="12"
+                                       TextColor="{StaticResource Honey}" />
+                            </Border>
+                        </Grid>
+                        <ProgressBar Progress="{Binding Progress}" ProgressColor="{StaticResource Violet}"
+                                     BackgroundColor="{StaticResource Track}" HeightRequest="10" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border BackgroundColor="{StaticResource Track}" Padding="4" StrokeShape="RoundRectangle 16">
+                    <Grid ColumnDefinitions="*,*">
+                        <Button Grid.Column="0" Text="{Binding PendingLabel}" Command="{Binding FilterCommand}" CommandParameter="pending"
+                                BackgroundColor="Transparent" TextColor="{StaticResource Muted}"
+                                FontSize="13" MinimumHeightRequest="44" Padding="4" CornerRadius="13">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding Pending}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="White" />
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                        <Button Grid.Column="1" Text="{Binding CompletedLabel}" Command="{Binding FilterCommand}" CommandParameter="completed"
+                                BackgroundColor="Transparent" TextColor="{StaticResource Muted}"
+                                FontSize="13" MinimumHeightRequest="44" Padding="4" CornerRadius="13">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding Completed}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="White" />
+                                    <Setter Property="TextColor" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
+                    </Grid>
+                </Border>
+                <VerticalStackLayout IsVisible="{Binding Empty}" Spacing="12" Padding="10">
+                    <Border HorizontalOptions="Center" Padding="0">
+                        <Image Source="garden_pot.png" HeightRequest="138" WidthRequest="138" />
+                    </Border>
+                    <Label Text="{Binding EmptyText}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="12">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:GoalRow">
+                            <Border Style="{StaticResource Card}" Padding="8,12" StrokeThickness="2" Stroke="Transparent">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Completed}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Mint}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Editing}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Violet}" />
+                                        <Setter Property="BackgroundColor" Value="White" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout>
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" IsVisible="{Binding Editing, Converter={StaticResource InverseBoolConverter}}">
+                                        <ImageButton SemanticProperties.Description="{Binding ToggleHint}" Padding="5" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalsViewModel}}, Path=ToggleCommand, x:DataType=vm:GoalsViewModel}" CommandParameter="{Binding .}">
+                                            <ImageButton.Source>
+                                                <FontImageSource Glyph="○" Color="{StaticResource Violet}" Size="34" />
+                                            </ImageButton.Source>
+                                            <ImageButton.Triggers>
+                                                <DataTrigger TargetType="ImageButton" Binding="{Binding Completed}" Value="True">
+                                                    <Setter Property="Source" Value="goal_ring.png" />
+                                                </DataTrigger>
+                                            </ImageButton.Triggers>
+                                        </ImageButton>
+                                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                            <Label Style="{StaticResource Caption}" FontSize="16" Text="{Binding Title}">
+                                                <Label.Triggers>
+                                                    <DataTrigger TargetType="Label" Binding="{Binding Completed}" Value="True">
+                                                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                                                    </DataTrigger>
+                                                </Label.Triggers>
+                                            </Label>
+                                            <Label Text="{Binding Note}" IsVisible="{Binding HasNote}" />
+                                        </VerticalStackLayout>
+                                        <ImageButton Grid.Column="2" Source="edit_goal.png" SemanticProperties.Description="Edit goal"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalsViewModel}}, Path=EditCommand, x:DataType=vm:GoalsViewModel}" CommandParameter="{Binding .}" />
+                                        <ImageButton Grid.Column="3" Source="trash.png" SemanticProperties.Description="Delete goal"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalsViewModel}}, Path=DeleteCommand, x:DataType=vm:GoalsViewModel}" CommandParameter="{Binding .}" />
+                                    </Grid>
+                                    <VerticalStackLayout IsVisible="{Binding Editing}" Spacing="10" Padding="6,0">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                            <Label Text="{Binding EditorTitle}" Style="{StaticResource Caption}"
+                                                   VerticalOptions="Center" TextColor="{StaticResource Primary}" />
+                                            <Button Grid.Column="1" Text="Cancel" FontSize="12" MinimumHeightRequest="42" Padding="10,4"
+                                                    Style="{StaticResource SoftAction}" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalsViewModel}}, Path=CancelCommand, x:DataType=vm:GoalsViewModel}" CommandParameter="{Binding .}" />
+                                            <Button Grid.Column="2" Text="Save" FontSize="12" MinimumHeightRequest="42" Padding="14,4"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalsViewModel}}, Path=SaveCommand, x:DataType=vm:GoalsViewModel}" CommandParameter="{Binding .}" />
+                                        </Grid>
+                                        <Border Style="{StaticResource Field}">
+                                            <Entry Text="{Binding Draft.Title}" Placeholder="Goal title" />
+                                        </Border>
+                                        <Border Style="{StaticResource Field}">
+                                            <Entry Text="{Binding Draft.Note}" Placeholder="Note (optional)" FontSize="14" />
+                                        </Border>
+                                    </VerticalStackLayout>
                                 </VerticalStackLayout>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-        </Grid>
-
-        <Grid Grid.Row="3" ColumnDefinitions="Auto,*,Auto" Margin="18,12,18,18" ColumnSpacing="10">
-            <Button Grid.Column="0" Text="＋" FontSize="22" Padding="0" WidthRequest="52" HeightRequest="52"
-                    IsVisible="{Binding AddBtnVisible}" Command="{Binding addOneMoreTaskCommand}"
-                    Style="{StaticResource SecondaryButton}" />
-            <Button Grid.Column="2" HeightRequest="52" Padding="22,0" Style="{StaticResource PrimaryButton}">
-                <Button.Triggers>
-                    <DataTrigger TargetType="Button" Binding="{Binding TaskName}" Value="{x:Static vm:TaskMode.ADD}">
-                        <Setter Property="Text" Value="＋ Add goal" />
-                        <Setter Property="Command" Value="{Binding addMoreTasksCommand}" />
-                    </DataTrigger>
-                    <DataTrigger TargetType="Button" Binding="{Binding TaskName}" Value="{x:Static vm:TaskMode.DONE}">
-                        <Setter Property="Text" Value="Save goals" />
-                        <Setter Property="Command" Value="{Binding addedMoreTasksCommand}" />
-                    </DataTrigger>
-                    <DataTrigger TargetType="Button" Binding="{Binding TaskName}" Value="{x:Static vm:TaskMode.PATCH}">
-                        <Setter Property="Text" Value="Update goals" />
-                        <Setter Property="Command" Value="{Binding updateCompletedTaskCommand}" />
-                    </DataTrigger>
-                </Button.Triggers>
-            </Button>
-        </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="Load more" IsVisible="{Binding CanLoadMore}" Command="{Binding MoreCommand}" Style="{StaticResource SoftAction}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Button Grid.Row="1" Text="Add goal" ImageSource="add_circle.png" Command="{Binding AddCommand}"
+                IsVisible="{Binding CanAdd}" IsEnabled="{Binding Busy, Converter={StaticResource InverseBoolConverter}}"
+                Clicked="OnAddClicked" />
     </Grid>
 </ContentPage>

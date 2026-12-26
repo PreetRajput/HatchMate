@@ -1,26 +1,12 @@
 using MauiApp1.viewModel;
-using Microsoft.Maui.Controls.Shapes;
-using models.Dtos;
-using System.Drawing;
-using System.Globalization;
 
 namespace MauiApp1;
 
 public partial class taskAddition : ContentPage
 {
-    public taskAddition(taskAdditionViewModel vm)
-	{
-		InitializeComponent();
-        BindingContext= vm;
-
-    }
-    protected override void OnAppearing()
+    public taskAddition(taskAdditionViewModel viewModel)
     {
-        base.OnAppearing();
-        (BindingContext as taskAdditionViewModel)?.AnimateImageCommand.Execute(null);
+        InitializeComponent();
+        BindingContext = viewModel;
     }
-    
- 
-   
-
 }

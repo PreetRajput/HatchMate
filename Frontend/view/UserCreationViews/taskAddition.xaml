@@ -1,69 +1,54 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp1.taskAddition"
-             BackgroundColor="{StaticResource Canvas}"
-             Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto,*">
-        <Border BackgroundColor="{StaticResource SurfaceSoft}" StrokeThickness="0" Padding="22,48,22,20">
-            <Border.StrokeShape><RoundRectangle CornerRadius="0,0,28,28" /></Border.StrokeShape>
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="13">
-                <Border WidthRequest="42" HeightRequest="42" Padding="0" BackgroundColor="{StaticResource Lilac}" StrokeThickness="0">
-                    <Border.StrokeShape><RoundRectangle CornerRadius="14" /></Border.StrokeShape>
-                    <Label Text="3" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                    <Label Text="SET YOUR RHYTHM" Style="{StaticResource Eyebrow}" FontSize="10" />
-                    <Label Text="Add a few daily goals" FontFamily="OpenSansSemibold" FontSize="19" TextColor="{StaticResource Ink}" />
-                </VerticalStackLayout>
-                <Image Grid.Column="2" x:Name="selectedEgg" Source="egg1.png" WidthRequest="66" HeightRequest="66"
-                       Aspect="AspectFit" RotationY="{Binding RotateY}" />
-            </Grid>
-        </Border>
-
+             xmlns:local="clr-namespace:MauiApp1"
+             xmlns:vm="clr-namespace:MauiApp1.viewModel"
+             x:Class="MauiApp1.taskAddition" x:DataType="vm:taskAdditionViewModel">
+    <Grid Style="{StaticResource PageGrid}" RowDefinitions="Auto,*,Auto">
+        <local:StepHeader Step="3" />
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Padding="22,20,22,26" Spacing="15">
-                <VerticalStackLayout Spacing="5">
-                    <Label Text="What do you want to make easier?" Style="{StaticResource PageTitle}" FontSize="28" />
-                    <Label Text="Keep it light. You can add more whenever inspiration strikes."
-                           Style="{StaticResource PageSubtitle}" />
-                </VerticalStackLayout>
-
-                <VerticalStackLayout x:Name="tasksContainer" Spacing="12" BindableLayout.ItemsSource="{Binding Tasks}">
+            <VerticalStackLayout Spacing="10" Padding="0,0,0,12">
+                <Label Style="{StaticResource Title}" Text="Add a few daily goals" />
+                <Label Text="Start light—two or three gentle habits are plenty to hatch your buddy." />
+                <VerticalStackLayout Spacing="12" Margin="0,6,0,0" BindableLayout.ItemsSource="{Binding Goals}">
+                    <BindableLayout.EmptyView>
+                        <VerticalStackLayout Spacing="10" Padding="16,22">
+                            <Border HorizontalOptions="Center" Padding="0">
+                                <Image Source="garden_pot.png" WidthRequest="144" HeightRequest="144" />
+                            </Border>
+                            <Label Text="What’s one small thing you’d like to do?" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </BindableLayout.EmptyView>
                     <BindableLayout.ItemTemplate>
-                        <DataTemplate>
-                            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" Padding="15">
-                                <Border.StrokeShape><RoundRectangle CornerRadius="20" /></Border.StrokeShape>
-                                <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
-                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                                        <Border WidthRequest="30" HeightRequest="30" Padding="0" BackgroundColor="{StaticResource Mint}" StrokeThickness="0">
-                                            <Border.StrokeShape><RoundRectangle CornerRadius="10" /></Border.StrokeShape>
-                                            <Label Text="✦" FontSize="16" TextColor="{StaticResource Success}" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <DataTemplate x:DataType="vm:GoalDraft">
+                            <Border Padding="10,14">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding Completed}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Mint}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="10">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="2">
+                                        <CheckBox IsChecked="{Binding Completed}" Color="{StaticResource Success}"
+                                                  SemanticProperties.Description="Already completed" />
+                                        <Border Grid.Column="1" Style="{StaticResource Field}">
+                                            <Entry Text="{Binding Title}" Placeholder="Add a goal" FontSize="15"
+                                                   SemanticProperties.Description="Goal title" />
                                         </Border>
-                                        <Label Grid.Column="1" Text="{Binding Text}" FontFamily="OpenSansSemibold" FontSize="15"
-                                               TextColor="{StaticResource Ink}" VerticalOptions="Center" />
-                                        <ImageButton Grid.Column="2" Source="cross.png" BackgroundColor="Transparent"
-                                                     HeightRequest="30" WidthRequest="30"
-                                                     Command="{Binding BindingContext.removeContCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                        <ImageButton Grid.Column="2" Source="trash.png" SemanticProperties.Description="Remove goal"
+                                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:taskAdditionViewModel}}, Path=RemoveCommand, x:DataType=vm:taskAdditionViewModel}"
                                                      CommandParameter="{Binding .}" />
                                     </Grid>
-                                    <Border Grid.Row="1" Style="{StaticResource InputCard}" Padding="12,2">
-                                        <Editor ClassId="customTask" Text="{Binding EntryText}" Placeholder="Describe the habit in a few words..."
-                                                PlaceholderColor="{StaticResource Muted}" TextColor="{StaticResource Ink}" FontSize="14"
-                                                AutoSize="TextChanges" MinimumHeightRequest="48" />
+                                    <Border Style="{StaticResource Field}" Margin="6,0">
+                                        <Entry Text="{Binding Note}" Placeholder="Add a note (optional)" FontSize="14" />
                                     </Border>
-                                </Grid>
+                                </VerticalStackLayout>
                             </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
-
-                <Button Text="＋ Add another goal" Style="{StaticResource SecondaryButton}"
-                        Command="{Binding addGoalCommand}" HorizontalOptions="Fill" />
-                <Button Text="Save my rhythm" Style="{StaticResource PrimaryButton}"
-                        Command="{Binding hatchEggCommand}" />
-                <Label Text="STEP 3 OF 4" Style="{StaticResource Eyebrow}" HorizontalOptions="Center" />
+                <Button Text="＋  Add another goal" Style="{StaticResource SoftAction}" Command="{Binding AddCommand}" />
             </VerticalStackLayout>
         </ScrollView>
+        <Button Grid.Row="2" Text="Save my rhythm" Command="{Binding SaveCommand}" />
     </Grid>
 </ContentPage>

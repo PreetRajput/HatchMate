@@ -1,27 +1,42 @@
-<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MauiApp1.NewPage5"
-             Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="Auto,*,Auto" Padding="22,54,22,34">
-        <VerticalStackLayout Spacing="4">
-            <Label Text="THE HATCHING MOMENT" Style="{StaticResource Eyebrow}" />
-            <Label Text="Meet your new teammate" Style="{StaticResource PageTitle}" FontSize="29" />
-        </VerticalStackLayout>
-
-        <Border Grid.Row="1" Margin="0,24,0,24" Padding="12" BackgroundColor="{StaticResource SurfaceSoft}" StrokeThickness="0">
-            <Border.StrokeShape><RoundRectangle CornerRadius="32" /></Border.StrokeShape>
-            <Grid>
-                <Image Source="brand/hatchmate_spark.svg" Opacity="0.26" Aspect="AspectFit" />
-                <Image Source="{Binding Source}" HeightRequest="230" WidthRequest="230" VerticalOptions="Center"
-                       HorizontalOptions="Center" Rotation="{Binding Rotate}" Opacity="{Binding OpacityMeter}" Scale="{Binding Scaling}" />
-            </Grid>
+             xmlns:local="clr-namespace:MauiApp1"
+             xmlns:vm="clr-namespace:MauiApp1.viewModel"
+             x:Class="MauiApp1.NewPage5" x:DataType="vm:NewPage5ViewModel">
+    <Grid Style="{StaticResource PageGrid}" RowDefinitions="Auto,*,Auto">
+        <Border Style="{StaticResource Badge}" HorizontalOptions="Center" BackgroundColor="{StaticResource Butter}">
+            <HorizontalStackLayout Spacing="6">
+                <Image Source="sparkles.png" WidthRequest="18" />
+                <Label Text="{Binding Announcement}" Style="{StaticResource Caption}" TextColor="{StaticResource Honey}" />
+            </HorizontalStackLayout>
         </Border>
-
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="12" VerticalOptions="Center" Padding="0,16">
+                <Grid x:Name="Artwork" HorizontalOptions="Center" Padding="12" Margin="0,0,0,14">
+                    <Border Style="{StaticResource Card}" Padding="12" Stroke="{StaticResource Outline}" StrokeThickness="1">
+                        <Border Padding="0">
+                            <Image Source="hatchling.png" WidthRequest="198" HeightRequest="198"
+                                   SemanticProperties.Description="Your new companion hatching from a colorful egg" />
+                        </Border>
+                    </Border>
+                    <Image Source="sparkles.png" WidthRequest="26" HeightRequest="26" VerticalOptions="Start"
+                           HorizontalOptions="End" TranslationY="-18" TranslationX="-18" />
+                    <Ellipse Fill="{StaticResource Coral}" WidthRequest="12" HeightRequest="12"
+                             HorizontalOptions="Start" VerticalOptions="Start" />
+                    <Ellipse Fill="{StaticResource Violet}" WidthRequest="9" HeightRequest="9"
+                             HorizontalOptions="End" VerticalOptions="Start" TranslationY="18" />
+                    <Ellipse Fill="{StaticResource Violet}" WidthRequest="9" HeightRequest="9"
+                             HorizontalOptions="Start" VerticalOptions="End" TranslationY="-12" />
+                    <Ellipse Fill="{StaticResource Coral}" WidthRequest="14" HeightRequest="14"
+                             HorizontalOptions="End" VerticalOptions="End" TranslationX="-8" />
+                </Grid>
+                <Label Text="Meet your&#10;new teammate" Style="{StaticResource Title}" HorizontalTextAlignment="Center" />
+                <Label Text="A little care goes a long way." FontSize="16" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
         <VerticalStackLayout Grid.Row="2" Spacing="10">
-            <Label Text="A little care goes a long way." Style="{StaticResource PageSubtitle}" HorizontalTextAlignment="Center" />
-            <Button Text="Start growing" IsVisible="{Binding Visibility}" Command="{Binding navToShellCommand}"
-                    Style="{StaticResource PrimaryButton}" />
+            <ActivityIndicator IsRunning="{Binding Busy}" IsVisible="{Binding Busy}" />
+            <Button Text="Start growing" Command="{Binding StartCommand}" ImageSource="forward.png" ContentLayout="Right,8" />
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

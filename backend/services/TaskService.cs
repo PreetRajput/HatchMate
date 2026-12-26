@@ -9,7 +9,7 @@ namespace WebApplication1.services;
 public class TaskService
 {
     private const int TaskXp = 10;
-    private const int DailyXpCap = 100;
+    internal const int DailyXpCap = 100;
 
     private readonly IMongoCollection<TaskEntity> _tasks;
     private readonly IMongoCollection<LogEntity> _logs;
@@ -164,6 +164,15 @@ public class TaskService
             .SortByDescending(level => level.RequiredXp)
             .Project(level => level.Level)
             .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<bool> EditGoalAsync(Guid userId, Guid taskId, string text, CancellationToken cancellationToken)
+    {
+        var result = await _tasks.UpdateOneAsync(
+            task => task.UserId == userId && task.Id == taskId,
+            Builders<TaskEntity>.Update.Set(task => task.Task, text.Trim()),
+            cancellationToken: cancellationToken);
+        return result.MatchedCount == 1;
     }
 
     public Task<DeleteResult> DeleteTask(Guid userId, Guid id, CancellationToken cancellationToken = default)

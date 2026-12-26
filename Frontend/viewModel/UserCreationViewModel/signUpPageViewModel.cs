@@ -1,46 +1,25 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using MauiApp1.BaseClass;
 using MauiApp1.Interfaces;
+using MauiApp1.Services;
 using models.Dtos.UserDtos;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace MauiApp1.viewModel
+namespace MauiApp1.viewModel;
+
+public partial class signUpPageViewModel(UserDetailsInfoDto details, IPopupService feedback) : ObservableObject
 {
-    public partial class signUpPageViewModel: ObservableObject
+    [ObservableProperty] private string usernameEntry = string.Empty;
+
+    [RelayCommand]
+    private async Task ContinueAsync()
     {
-        private readonly UserDetailsInfoDto _userDetails;
-        private IPopupService _popUp;
-
-        public signUpPageViewModel(UserDetailsInfoDto userDetails)
+        if (string.IsNullOrWhiteSpace(UsernameEntry))
         {
-            _userDetails = userDetails;
-            _popUp = AppService.GetService<IPopupService>();
-
+            await feedback.ShowAsync("What should we call you?", "Enter a name to continue.");
+            return;
         }
-
-        [ObservableProperty]
-         string usernameEntry;
-       
-        [RelayCommand]
-        async Task signUp()
-        {
-            try
-            {
-                _userDetails.Username = usernameEntry;
-                var page = ((App)Application.Current).Services.GetRequiredService<chooseEgg>();
-                await Application.Current.MainPage.Navigation.PushAsync(page);
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[Signup] Unable to continue onboarding: {ex}");
-                await _popUp.OpenUserAddedPopUp("We couldn’t save that name. Please try again.", "Couldn’t continue");
-            }
-        }
+        details.Username = UsernameEntry.Trim();
+        var app = (App)Application.Current!;
+        await app.Windows[0].Page!.Navigation.PushAsync(app.Services.GetRequiredService<chooseEgg>());
     }
 }

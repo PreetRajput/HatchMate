@@ -42,9 +42,10 @@ namespace MauiApp1.Services
         }
 
         // GetPet
-        public Task<PetInfoDto?> GetPetAsync()
+        public async Task<PetInfoDto?> GetPetAsync()
         {
-            return _petClient.GetPetInfoAsync();
+            try { return await _petClient.GetPetInfoAsync(); }
+            catch (ApiClient error) when (error.StatusCode == 404) { return null; }
         }
         public Task<ICollection<EmoteInfoDto>?> GetAnimationAsync(PetDto dto)
         {
@@ -87,6 +88,16 @@ namespace MauiApp1.Services
             var petDto = new PetInfoDto { PetName = pet.PetName, Pet_Type = pet.Pet_Type, Pet_Level = pet.Pet_Level };
             return _petClient.PostPetInfoAsync(petDto);
         }
+        public Task EditGoalAsync(Guid id, string text) =>
+            _taskClient.EditGoalAsync(id, new EditGoalDto { Text = text });
+
+        public async Task<DashboardDto?> GetDashboardAsync()
+        {
+            // Older LAN servers still provide goals and pets without the dashboard endpoint.
+            try { return await _usersClient.GetDashboardAsync(); }
+            catch (ApiClient error) when (error.StatusCode is 404 or 405) { return null; }
+        }
+
         public Task DeleteTaskAsync(Guid id)
         {
             return _taskClient.DeleteTaskFromDBAsync(id);

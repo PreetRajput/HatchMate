@@ -18,6 +18,16 @@ public sealed class UsersController : ControllerBase
         _userService = userService;
     }
 
+    [HttpGet]
+    public async Task<ActionResult<DashboardDto>> GetDashboard(CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            return Unauthorized();
+
+        var dashboard = await _userService.GetDashboardAsync(userId, cancellationToken);
+        return dashboard is null ? NotFound() : Ok(dashboard);
+    }
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
