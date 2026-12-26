@@ -1,4 +1,3 @@
-using Microsoft.Maui.Devices;
 using Microsoft.Maui.Storage;
 
 namespace MauiApp1.Configuration;
@@ -10,34 +9,33 @@ public static class ApiEndpoint
     public static Uri GetBaseAddress()
     {
         var configured = Preferences.Get(PreferenceKey, string.Empty);
-        if (!string.IsNullOrWhiteSpace(configured) && Uri.TryCreate(configured, UriKind.Absolute, out var configuredUri))
-            return EnsureTrailingSlash(TranslateLoopbackForAndroid(configuredUri));
+        if (string.IsNullOrWhiteSpace(configured))
+        {
+            throw new InvalidOperationException(
+                "Set the api_base_url preference to the host computer's LAN address, " +
+                "for example http://192.168.1.25:5000/. Do not use localhost or 0.0.0.0 on a physical device.");
+        }
 
-#if DEBUG
-        var developmentUrl = "http://localhost:5000/";
-        return new Uri(developmentUrl);
-#else
-        throw new InvalidOperationException(
-            "The HatchMate API endpoint is not configured. Set the 'api_base_url' preference before starting the app.");
-#endif
+        if (!Uri.TryCreate(configured, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new InvalidOperationException(
+                "api_base_url must be an absolute HTTP or HTTPS URL, for example http://192.168.1.25:5000/.");
+        }
+
+        if (uri.Host is "localhost" or "127.0.0.1" or "0.0.0.0" or "::1")
+        {
+            throw new InvalidOperationException(
+                "api_base_url cannot use localhost or 0.0.0.0 on a physical Android device. " +
+                "Use the computer's LAN IP address instead.");
+        }
+
+        return EnsureTrailingSlash(uri);
     }
 
     private static Uri EnsureTrailingSlash(Uri uri)
     {
         var value = uri.ToString();
         return new Uri(value.EndsWith('/') ? value : $"{value}/");
-    }
-
-    private static Uri TranslateLoopbackForAndroid(Uri uri)
-    {
-        // localhost inside an Android emulator is the emulator itself. A
-        // previous debug preference can otherwise override the correct
-        // 10.0.2.2 default and make every API call fail before authentication.
-        if (DeviceInfo.Platform != DevicePlatform.Android ||
-            (uri.Host != "localhost" && uri.Host != "127.0.0.1"))
-            return uri;
-
-        var builder = new UriBuilder(uri) { Host = "10.0.2.2" };
-        return builder.Uri;
     }
 }
