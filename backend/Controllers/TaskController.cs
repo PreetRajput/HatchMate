@@ -11,57 +11,55 @@ namespace WebApplication1.Controllers
     public class TaskController : ControllerBase
     {
         public readonly TaskService _taskService;
-        public readonly UserService _userService;
-        public TaskController(TaskService TaskService, UserService UserService)
+        public TaskController(TaskService TaskService)
         {
             _taskService = TaskService;
-            _userService = UserService;
         }
 
         [HttpPost]
         [Authorize]
-        public async Task<List<TaskItemDto>> AddTasksToDB([FromBody] TaskListDto dto)
+        public async Task<ActionResult<List<TaskItemDto>>> AddTasksToDB([FromBody] TaskListDto dto, CancellationToken cancellationToken)
         {
             var userIdVal = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (Guid.TryParse(userIdVal, out var userId))
             {
-                return await _taskService.AddTask(dto, userId);
+                return Ok(await _taskService.AddTask(dto, userId, cancellationToken));
             }
-            return null;
+            return Unauthorized();
         }
         [HttpGet]
         [Authorize]
-        public async Task<List<TaskItemDto>> GetInCompleteTasksFromDB()
+        public async Task<ActionResult<List<TaskItemDto>>> GetInCompleteTasksFromDB(CancellationToken cancellationToken)
         {
-            Console.WriteLine("entered tasks");
             var userIdValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userId = Guid.Parse(userIdValue);
-            var res = await _taskService.RetrieveInCompleteTasks(userId);
-            return res;
+            if (!Guid.TryParse(userIdValue, out var userId))
+                return Unauthorized();
+            return Ok(await _taskService.RetrieveInCompleteTasks(userId, cancellationToken));
         }
         [HttpGet("{skip}, {take}")]
         [Authorize]
-        public async Task<TaskElementDto> GetSomecompletedTask(int skip, int take)
+        public async Task<ActionResult<TaskElementDto>> GetSomecompletedTask(int skip, int take, CancellationToken cancellationToken)
         {
+            if (skip < 0 || take is < 1 or > 100)
+                return BadRequest("skip must be non-negative and take must be between 1 and 100.");
             var userIdValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var userId = Guid.Parse(userIdValue);
-            var res = await _taskService.RetrieveSomeCompletedTasks(userId, skip, take);
-            Console.WriteLine(res);
-            return res;
+            if (!Guid.TryParse(userIdValue, out var userId))
+                return Unauthorized();
+            return Ok(await _taskService.RetrieveSomeCompletedTasks(userId, skip, take, cancellationToken));
         }
         [HttpDelete("{id}")]
         [Authorize]
         public async Task<IActionResult> DeleteTaskFromDB(Guid id)
         {
-            Console.WriteLine("dlete task ");
             var userIdValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (userIdValue == null)
                 return Unauthorized();
 
-            var userId = Guid.Parse(userIdValue);
+            if (!Guid.TryParse(userIdValue, out var userId))
+                return Unauthorized();
 
-            var deleted = await _taskService.DeleteTask(userId, id);
+            var deleted = await _taskService.DeleteTask(userId, id, HttpContext.RequestAborted);
 
             if (deleted.DeletedCount==0)
                 return NotFound();
@@ -70,21 +68,12 @@ namespace WebApplication1.Controllers
         }
         [HttpPatch]
         [Authorize]
-        public async Task<int> markTaskAsCompleted([FromBody] TasksIdDto dto)
+        public async Task<ActionResult<int>> markTaskAsCompleted([FromBody] TasksIdDto dto, CancellationToken cancellationToken)
         {
-            try
-            {
-                    Console.WriteLine("yayyy");
-                var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                var userId = Guid.Parse(userIdValue);
-                return await _taskService.UpdateTask(dto, userId);
-                
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"errrorrrrr is sssss {ex.Message}");
-                throw;
-            }
+            var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!Guid.TryParse(userIdValue, out var userId))
+                return Unauthorized();
+            return Ok(await _taskService.UpdateTask(dto, userId, cancellationToken));
 
         }
      }

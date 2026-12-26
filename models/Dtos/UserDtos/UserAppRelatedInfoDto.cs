@@ -8,6 +8,7 @@ namespace models.Dtos.UserDtos
 {
     public class UserAppRelatedInfoDto
     {
+        [System.ComponentModel.DataAnnotations.MaxLength(100)]
         public string? Username { get; set; }
 
     }

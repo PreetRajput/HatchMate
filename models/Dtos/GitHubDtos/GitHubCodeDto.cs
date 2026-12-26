@@ -8,6 +8,8 @@ namespace models.Dtos.GitHubDtos
 {
     public class GitHubCodeDto
     {
-        public string code {  get; set; }
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.MaxLength(256)]
+        public string code { get; set; } = string.Empty;
     }
 }

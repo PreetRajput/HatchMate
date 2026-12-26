@@ -1,66 +1,34 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using models.Dtos.PetDtos;
 using models.Dtos.UserDtos;
-using models.Entities;
-using MongoDB.Bson;
-using MongoDB.Driver;
-using System.Diagnostics;
-using System.IdentityModel.Tokens.Jwt;
-using System.Net.WebSockets;
 using System.Security.Claims;
-using System.Threading.Tasks;
 using WebApplication1.services;
 
-namespace WebApplication1.Controllers
+namespace WebApplication1.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public sealed class UsersController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class UsersController : ControllerBase
+    private readonly UserService _userService;
+
+    public UsersController(UserService userService)
     {
-        private readonly IMapper _mapper;
-        private readonly UserService _userService;
-        public readonly TaskService _taskService;
-        public UsersController(IMapper mapper, UserService userService, TaskService taskService)
-        {
-            Console.WriteLine("Constructor START");
-            try
-            {
-                _mapper = mapper;
-                _userService = userService;
-                _taskService = taskService;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Constructor failed: " + ex.Message);
-                Console.WriteLine(ex.StackTrace);
-                throw;
-            }
+        _userService = userService;
+    }
 
-            _taskService = taskService;
-        }
+    [HttpPost]
+    public async Task<IActionResult> Create(
+        [FromBody] UserAppRelatedInfoDto dto,
+        CancellationToken cancellationToken)
+    {
+        var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        if (!Guid.TryParse(userIdValue, out var userId) || string.IsNullOrWhiteSpace(email))
+            return Unauthorized();
 
-
-        [Authorize]
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] UserAppRelatedInfoDto dto)
-        {
-            var userIdValue = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            var email = User.FindFirst(ClaimTypes.Email)?.Value;
-            Console.WriteLine($"UserId from token: {userIdValue}");
-            if (userIdValue == null || email == null)
-                return Unauthorized();
-
-            var userId = Guid.Parse(userIdValue);
-            Console.WriteLine($"guid: {userId}");
-
-            await _userService.CreateOneEntity(dto, email, userId);
-            
-            return Ok();
-        }
-
-       
+        await _userService.CreateOneEntity(dto, email, userId, cancellationToken);
+        return NoContent();
     }
 }
-

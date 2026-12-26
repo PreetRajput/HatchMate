@@ -1,40 +1,28 @@
-﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using models.Dtos.EmoteSeedDtos;
 using models.Dtos.PetDtos;
-using models.Entities;
-using MongoDB.Driver;
 using WebApplication1.services;
 
-namespace WebApplication1.Controllers
+namespace WebApplication1.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize]
+public sealed class SeedController : ControllerBase
 {
-    [ApiController]
-    [Route("api/[controller]")]
-    public class SeedController :ControllerBase
+    private readonly SeedService _seedService;
+
+    public SeedController(SeedService seedService)
     {
-        public readonly SeedService _seedService;
-        public SeedController(SeedService seedService)
-        {
-            _seedService = seedService;
-        }
+        _seedService = seedService;
+    }
 
-        [HttpPost]
-        [Authorize]
-        public async Task<List<EmoteInfoDto>> post([FromBody] PetDto Dto)
-        {
-            try
-            {
-                return await _seedService.GetEmotes(Dto);
-            }
-            catch (Exception ex)
-            {
-
-                Console.WriteLine(ex.ToString());
-                return null;
-            }
-        }
-
-
+    [HttpPost]
+    public async Task<ActionResult<List<EmoteInfoDto>>> GetEmotes(
+        [FromBody] PetDto dto,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _seedService.GetEmotes(dto, cancellationToken));
     }
 }

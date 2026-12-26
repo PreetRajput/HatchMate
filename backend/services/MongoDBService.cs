@@ -8,12 +8,10 @@ namespace WebApplication1.services
     {
 
         private readonly IMongoDatabase _database;
-        public MongoDBService(IConfiguration config)
+        public MongoDBService(IConfiguration config, ILogger<MongoDBService> logger)
         {
             var connectionUri = config.GetConnectionString("MongoDb");
             var databaseName = config["MongoDbName"];
-            Console.WriteLine(databaseName);
-
             if (string.IsNullOrWhiteSpace(connectionUri))
             {
                 throw new InvalidOperationException("MongoDb connection string is not configured. Check your connection string in appsettings or environment variables.");
@@ -36,26 +34,20 @@ namespace WebApplication1.services
 
             var client = new MongoClient(settings);
 
-            try
-            {
-                _database = client.GetDatabase(databaseName);
-                Console.WriteLine(_database);
-
-                // Try a ping to validate connectivity and surface errors early
-                var result = client.GetDatabase("admin").RunCommand<BsonDocument>("{ ping: 1 }");
-                Console.WriteLine("Pinged your deployment. You successfully connected to MongoDB!");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("MongoDB connection failed. See exception details below:");
-                Console.WriteLine(ex.ToString());
-                // Rethrow so the host can fail fast, or comment the next line if you want the app to continue without DB.
-                throw;
-            }
+            _database = client.GetDatabase(databaseName);
+            _database.RunCommand<BsonDocument>(new BsonDocument("ping", 1));
+            logger.LogInformation("Connected to MongoDB database {DatabaseName}.", databaseName);
         }
         public IMongoCollection<T> GetCollection<T>(string name)
         {
             return _database.GetCollection<T>(name);
+        }
+
+        public async Task PingAsync(CancellationToken cancellationToken = default)
+        {
+            await _database.RunCommandAsync<BsonDocument>(
+                new BsonDocument("ping", 1),
+                cancellationToken: cancellationToken);
         }
 
     }

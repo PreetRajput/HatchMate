@@ -75,18 +75,8 @@ namespace MauiApp1.viewModel
                                    
                     GitHubCodeDto dto = new GitHubCodeDto { code = code };
                     
-                    // Exchange code for tokens via backend
-                    var user = await _authApiService.PostCode(dto);
-                    if (user == null)
-                    {
-                        await Application.Current.MainPage.DisplayAlert("Error", "Failed to get access token from GitHub.", "OK");
-                        canClick = true;
-                        LoginBtnText = "Login";
-                        return;
-                    }
-                   
-                    var person = new UserEmailDto { Email = user.Email };
-                    UserAuthResponseDto check = await _authApiService.GetTokenAsync(person);
+                    // Exchange the one-time code and issue the HatchMate token server-side.
+                    UserAuthResponseDto? check = await _authApiService.GetTokenAsync(dto);
                     if (check != null)
                     {
                         await SecureStorage.SetAsync("auth_token", check.Token);
